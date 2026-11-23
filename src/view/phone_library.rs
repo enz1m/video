@@ -141,8 +141,53 @@ pub(crate) fn view<'a>(app: &'a App) -> Element<'a, Message> {
     let open: Element<'a, Message> =
         enzui_widgets::phone::enz_header_button("folder-open", Message::Choose(crate::app::Pick::Videos));
     let stream: Element<'a, Message> = enzui_widgets::phone::enz_header_button("link", Message::OpenUrlDialog);
-    column![enzui_widgets::phone::enz_large_title("Videos", vec![stream, open]), body]
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .into()
+    let mut page = column![enzui_widgets::phone::enz_large_title("Videos", vec![stream, open])];
+    // no playback (GStreamer missing, or its base plugins only): say so before a tap fails
+    let missing = match &app.video {
+        Err(reason) => Some((
+            enzui_core::localization::text("video-videos-can-t-be-played-2af62d"),
+            enzui_core::localized!(
+                "video-reason-install-gstreamer-with-its-base-and-good-plugins-ba6474",
+                "reason" => reason
+            ),
+        )),
+        Ok(_) if !common_formats_playable() => Some((
+            "Videos can't be played yet".to_owned(),
+            "MP4, MKV and WebM need GStreamer's good plugins and libav: install \
+             gst-plugins-good and gst-libav."
+                .to_owned(),
+        )),
+        Ok(_) => None,
+    };
+    if let Some((title, detail)) = missing {
+        let p = theme.palette.clone();
+        let card = container(
+                column![
+                    text(title).size(15.0).color(p.text),
+                    text(detail)
+                    .size(12.5)
+                    .color(p.text_muted),
+                ]
+                .spacing(4),
+            )
+            .padding([12, 16])
+            .width(Length::Fill)
+            .style(move |_| container::Style {
+                background: Some(Background::Color(iced::Color { a: 0.16, ..p.danger })),
+                border: Border { radius: 12.0.into(), ..Default::default() },
+                ..Default::default()
+            });
+        page = page.push(container(card).padding([0, 16]));
+    }
+    page.push(body).spacing(8).width(Length::Fill).height(Length::Fill).into()
+}
+
+/// The MP4 / Matroska demuxers (gst-plugins-good) are installed, judged by the plugin files in
+/// /usr/lib/gstreamer-1.0 (Arch's layout; elsewhere playback is assumed to work)
+fn common_formats_playable() -> bool {
+    static OK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OK.get_or_init(|| {
+        let dir = std::path::Path::new("/usr/lib/gstreamer-1.0");
+        !dir.is_dir() || dir.join("libgstisomp4.so").exists()
+    })
 }
