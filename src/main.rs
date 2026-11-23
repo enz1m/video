@@ -33,7 +33,8 @@ fn main() -> iced::Result {
             // Closing waits for the final settings save attempt.
             exit_on_close_request: false,
             size: iced::Size::new(1100.0, 680.0),
-            min_size: Some(iced::Size::new(375.0, 320.0)),
+            // a phone is narrower than the desktop minimum
+            min_size: (!enzui_widgets::phone::is_phone()).then(|| iced::Size::new(375.0, 320.0)),
             ..enz_window_settings(ShellLayout::FloatingTitlebar)
         });
     enzui_widgets::app_setup::run_with_services(
