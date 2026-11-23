@@ -128,20 +128,55 @@ pub(crate) fn view<'a>(app: &'a App) -> Element<'a, Message> {
             }),
         );
     }
-    let body: Element<'a, Message> = if list.1.is_empty() {
+    // the desktop start page's "Continue watching" / "Recently watched" (its own rows), then the
+    // phone's videos
+    let recent = app.settings.history.local_items();
+    let has_recent = recent.clone().next().is_some() && app.video.is_ok();
+    let section = |label: String| -> Element<'a, Message> {
+        container(text(label).size(13.0).color(p.text_muted)).padding(Padding { top: 12.0, right: 18.0, bottom: 6.0, left: 18.0 }).into()
+    };
+    let mut lists = column![].width(Length::Fill);
+    if has_recent {
+        let resumable = recent.clone().any(|(_, item)| item.position_ms > 0);
+        lists = lists.push(
+            row![
+                container(section(enzui_core::localization::text(if resumable {
+                    "video-continue-watching-81ebbe"
+                } else {
+                    "video-recently-watched-eb33c3"
+                }).to_string()))
+                .width(Length::Fill),
+                container(
+                    button(text(enzui_core::localization::text("video-clear-list-a2a6ef").to_string()).size(13.0).color(p.accent))
+                        .on_press(Message::ClearRecent)
+                        .padding([6, 12])
+                        .style(|_, _| button::Style::default()),
+                )
+                .padding(Padding { top: 6.0, right: 8.0, bottom: 0.0, left: 0.0 }),
+            ]
+            .align_y(Alignment::Center),
+        );
+        lists = lists.push(
+            container(column(recent.map(|(index, item)| super::surface::recent_row(app, index, item))).spacing(2))
+                .padding([0, 4]),
+        );
+        if !list.1.is_empty() {
+            lists = lists.push(section("On this phone".to_owned()));
+        }
+    }
+    let body: Element<'a, Message> = if list.1.is_empty() && !has_recent {
         enzui_widgets::status_page::enz_status_page("Videos")
             .description("Videos you record or download show up here.")
             .icon("clapperboard")
             .into()
     } else {
-        scrollable(container(col).padding(Padding { top: 0.0, right: 0.0, bottom: 16.0, left: 0.0 }))
+        scrollable(container(lists.push(col)).padding(Padding { top: 0.0, right: 0.0, bottom: 16.0, left: 0.0 }))
             .height(Length::Fill)
             .into()
     };
-    let open: Element<'a, Message> =
-        enzui_widgets::phone::enz_header_button("folder-open", Message::Choose(crate::app::Pick::Videos));
-    let stream: Element<'a, Message> = enzui_widgets::phone::enz_header_button("link", Message::OpenUrlDialog);
-    let mut page = column![enzui_widgets::phone::enz_large_title("Videos", vec![stream, open])];
+    // the desktop titlebar's actions: the media library (Plex / Jellyfin servers), Open, and its
+    // menu (queue, network stream, repeat, information, ...)
+    let mut page = column![enzui_widgets::phone::enz_large_title("Videos", vec![super::titlebar::action_island(app)])];
     // no playback (GStreamer missing, or its base plugins only): say so before a tap fails
     let missing = match &app.video {
         Err(reason) => Some((

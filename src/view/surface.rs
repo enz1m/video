@@ -133,7 +133,7 @@ pub(crate) fn start_page<'a>(
 const ROW_INSET: f32 = 4.0 + 8.0;
 const THUMB: (f32, f32) = (96.0, 54.0);
 
-fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> Element<'a, Message> {
+pub(super) fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> Element<'a, Message> {
     let palette = &app.themes.theme().palette;
     let radius = app
         .themes
