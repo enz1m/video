@@ -416,6 +416,12 @@ impl App {
             Message::ShowShortcuts => self.present(Dialog::Shortcuts),
             Message::CloseDialog => self.close_dialog(),
             Message::PhoneBack => {
+                // the in-app file chooser closes first, as its Cancel
+                if self.chooser.is_fallback_open() {
+                    return self.update(Message::ChooserFallback(
+                        enzui_widgets::file_chooser::FallbackEvent::Cancel,
+                    ));
+                }
                 if !self.dialogs.is_empty() {
                     return self.close_dialog();
                 }
