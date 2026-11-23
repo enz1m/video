@@ -1,0 +1,148 @@
+//! Phone: the app opens on the phone's videos (Videos, Camera, Downloads), newest first; a tap
+//! plays one, Back returns here.
+
+use crate::app::{App, Message};
+use iced::widget::{button, column, container, row, scrollable, text};
+use iced::{Alignment, Background, Border, Element, Length, Padding};
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::time::{Duration, Instant, SystemTime};
+
+const EXTS: &[&str] = &["mp4", "m4v", "mkv", "webm", "mov", "avi", "3gp", "ts", "ogv"];
+
+pub(crate) struct LocalVideo {
+    pub path: PathBuf,
+    pub size: u64,
+    pub modified: SystemTime,
+}
+
+/// The local videos, re-read at most every 10 s (directory listings only; cheap)
+fn videos() -> std::sync::MutexGuard<'static, (Option<Instant>, Vec<LocalVideo>)> {
+    static CACHE: Mutex<(Option<Instant>, Vec<LocalVideo>)> = Mutex::new((None, Vec::new()));
+    let mut c = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    if c.0.is_none_or(|t| t.elapsed() > Duration::from_secs(10)) {
+        let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| "/root".into());
+        let mut out = Vec::new();
+        for dir in ["Videos", "Movies", "DCIM", "Downloads"] {
+            scan(&home.join(dir), 3, &mut out);
+        }
+        out.sort_by(|a, b| b.modified.cmp(&a.modified));
+        out.dedup_by(|a, b| a.path == b.path);
+        *c = (Some(Instant::now()), out);
+    }
+    c
+}
+
+fn scan(dir: &std::path::Path, depth: u8, out: &mut Vec<LocalVideo>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        if name.to_string_lossy().starts_with('.') {
+            continue;
+        }
+        let Ok(meta) = e.metadata() else { continue };
+        let path = e.path();
+        if meta.is_dir() {
+            if depth > 0 {
+                scan(&path, depth - 1, out);
+            }
+        } else if path
+            .extension()
+            .and_then(|x| x.to_str())
+            .is_some_and(|x| EXTS.contains(&x.to_ascii_lowercase().as_str()))
+        {
+            out.push(LocalVideo { path, size: meta.len(), modified: meta.modified().unwrap_or(SystemTime::UNIX_EPOCH) });
+        }
+    }
+}
+
+fn human_size(b: u64) -> String {
+    match b {
+        b if b >= 1 << 30 => format!("{:.1} GB", b as f64 / (1u64 << 30) as f64),
+        b if b >= 1 << 20 => format!("{:.0} MB", b as f64 / (1u64 << 20) as f64),
+        b => format!("{} kB", b / 1024),
+    }
+}
+
+fn age(t: SystemTime) -> String {
+    let secs = SystemTime::now().duration_since(t).map(|d| d.as_secs()).unwrap_or(0);
+    match secs {
+        s if s < 3600 => "Just now".into(),
+        s if s < 86_400 => format!("{} h ago", s / 3600),
+        s if s < 86_400 * 30 => format!("{} d ago", s / 86_400),
+        s => format!("{} mo ago", s / (86_400 * 30)),
+    }
+}
+
+pub(crate) fn view<'a>(app: &'a App) -> Element<'a, Message> {
+    let theme = app.themes.theme();
+    let p = theme.palette.clone();
+    let list = videos();
+    let mut col = column![].spacing(2).width(Length::Fill);
+    for v in list.1.iter() {
+        let name = v.path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let folder = v
+            .path
+            .parent()
+            .and_then(|d| d.file_name())
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let ext = v.path.extension().map(|x| x.to_string_lossy().to_uppercase()).unwrap_or_default();
+        let thumb = container(
+            column![
+                enzui_widgets::enz_icon("play").size(22.0).tint(p.accent).into_element(),
+                text(ext).size(10.0).color(p.text_muted),
+            ]
+            .spacing(2)
+            .align_x(Alignment::Center),
+        )
+        .center_x(Length::Fixed(96.0))
+        .center_y(Length::Fixed(60.0))
+        .style(move |_| container::Style {
+            background: Some(Background::Color(p.surface_hover)),
+            border: Border { radius: 10.0.into(), ..Default::default() },
+            ..Default::default()
+        });
+        let path = v.path.clone();
+        let pressed = p.surface_selected;
+        col = col.push(
+            button(
+                row![
+                    thumb,
+                    column![
+                        text(name).size(15.0).color(p.text).wrapping(text::Wrapping::None),
+                        text(format!("{folder} · {} · {}", human_size(v.size), age(v.modified))).size(12.5).color(p.text_muted),
+                    ]
+                    .spacing(3)
+                    .width(Length::Fill),
+                ]
+                .spacing(14)
+                .align_y(Alignment::Center),
+            )
+            .on_press(Message::Launched(vec![path.into_os_string()]))
+            .padding([8, 16])
+            .width(Length::Fill)
+            .style(move |_, st| button::Style {
+                background: matches!(st, button::Status::Pressed).then_some(Background::Color(pressed)),
+                ..Default::default()
+            }),
+        );
+    }
+    let body: Element<'a, Message> = if list.1.is_empty() {
+        enzui_widgets::status_page::enz_status_page("Videos")
+            .description("Videos you record or download show up here.")
+            .icon("clapperboard")
+            .into()
+    } else {
+        scrollable(container(col).padding(Padding { top: 0.0, right: 0.0, bottom: 16.0, left: 0.0 }))
+            .height(Length::Fill)
+            .into()
+    };
+    let open: Element<'a, Message> =
+        enzui_widgets::phone::enz_header_button("folder-open", Message::Choose(crate::app::Pick::Videos));
+    let stream: Element<'a, Message> = enzui_widgets::phone::enz_header_button("link", Message::OpenUrlDialog);
+    column![enzui_widgets::phone::enz_large_title("Videos", vec![stream, open]), body]
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into()
+}

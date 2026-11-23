@@ -111,6 +111,8 @@ pub(crate) enum Message {
     ShowInfo,
     ShowShortcuts,
     CloseDialog,
+    /// Phone: the system back gesture (playing → the video list)
+    PhoneBack,
     DialogEvent(enzui_widgets::modal_host::DialogEvent<super::Dialog>),
     SaveFrame,
     FrameSaved(Result<PathBuf, String>),
@@ -203,6 +205,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::ShowInfo { .. } => "ShowInfo",
             Self::ShowShortcuts { .. } => "ShowShortcuts",
             Self::CloseDialog { .. } => "CloseDialog",
+            Self::PhoneBack => "PhoneBack",
             Self::DialogEvent(_) => "DialogEvent",
             Self::SaveFrame { .. } => "SaveFrame",
             Self::FrameSaved { .. } => "FrameSaved",

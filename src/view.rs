@@ -3,6 +3,7 @@
 mod controls;
 mod dialogs;
 
+mod phone_library;
 mod playlist;
 mod plex;
 pub(crate) mod plex_onboarding;
@@ -30,7 +31,9 @@ pub(crate) mod osd {
 
 pub(crate) fn root(app: &App) -> Element<'_, Message> {
     let theme = app.themes.theme();
-    let visible = app.chrome_visible();
+    // phone: the video list has its own title and actions; the floating titlebar is for playback
+    let phone_list = enzui_widgets::phone::is_phone() && !app.has_source() && !app.plex.visible;
+    let visible = app.chrome_visible() && !phone_list;
     let shell_tokens = enzui_widgets::app_shell::ShellTokens::from_theme(theme)
         .edge_inset(0.0)
         .sidebar_width(playlist::WIDTH);
@@ -190,6 +193,10 @@ fn content<'a>(app: &'a App, geometry: &ShellGeometry) -> Element<'a, Message> {
         return stack![plex::page(app, geometry), fade].into();
     }
     if !app.has_source() {
+        if enzui_widgets::phone::is_phone() {
+            let _ = geometry;
+            return phone_library::view(app);
+        }
         return surface::start_page(app, geometry);
     }
     let visible = app.chrome_visible();

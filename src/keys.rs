@@ -298,6 +298,12 @@ fn decode(
     let iced::Event::Keyboard(key @ iced::keyboard::Event::KeyPressed { .. }) = event else {
         return None;
     };
+    if let iced::keyboard::Event::KeyPressed { key: k, modifiers, .. } = &key
+        && enzui_widgets::phone::is_phone()
+        && enzui_widgets::phone::is_back_key(k, *modifiers)
+    {
+        return Some(Message::PhoneBack);
+    }
     if status == iced::event::Status::Captured {
         return None;
     }

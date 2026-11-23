@@ -415,6 +415,21 @@ impl App {
             }
             Message::ShowShortcuts => self.present(Dialog::Shortcuts),
             Message::CloseDialog => self.close_dialog(),
+            Message::PhoneBack => {
+                if !self.dialogs.is_empty() {
+                    return self.close_dialog();
+                }
+                if self.has_source() && !self.plex.visible {
+                    // stop and empty the queue: the phone's video list shows again
+                    self.record_progress();
+                    let mut tasks = Vec::new();
+                    while !self.playlist.is_empty() {
+                        tasks.push(self.remove_from_queue(0));
+                    }
+                    return Task::batch(tasks);
+                }
+                Task::none()
+            }
             Message::DialogEvent(event) => {
                 let (closed, focus) = self.dialogs.update(event);
                 self.forget_dialogs(&closed);
