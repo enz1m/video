@@ -70,7 +70,9 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
         None
     };
     if let Some((event, label)) = navigation {
-        let back = enz_toolbar_icon("navigation.back", Message::Plex(event))
+        // a phone's back is the same bare arrow as every other page header
+        let back_icon = if enzui_widgets::phone::is_phone() { "arrow-left" } else { "navigation.back" };
+        let back = enz_toolbar_icon(back_icon, Message::Plex(event))
             .id(iced::advanced::widget::Id::new("video-titlebar-navigation"))
             .label(label)
             .into_element();
@@ -115,6 +117,13 @@ pub(super) const CHROME_HEIGHT: f32 = enzui_widgets::window_controls::DEFAULT_CO
 
 pub(super) fn glass_chrome(content: Element<'_, Message>) -> Element<'_, Message> {
     let height = CHROME_HEIGHT;
+    // a phone's app bar is plain; the glass capsule is the desktop's look
+    if enzui_widgets::phone::is_phone() {
+        return iced::widget::container(content)
+            .height(height)
+            .align_y(iced::Alignment::Center)
+            .into();
+    }
     enzui_widgets::glass::enz_glass(
         iced::widget::container(content)
             .height(height)
