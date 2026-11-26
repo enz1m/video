@@ -422,10 +422,27 @@ impl App {
                         enzui_widgets::file_chooser::FallbackEvent::Cancel,
                     ));
                 }
+                // the titlebar menu closes first, then a dialog (the URL form, info, …)
+                if self.titlebar_menu {
+                    return self.update(Message::TitlebarMenu(false));
+                }
                 if !self.dialogs.is_empty() {
                     return self.close_dialog();
                 }
-                if self.has_source() && !self.plex.visible {
+                // the Plex browser walks back like Escape: a sign-in step, details, a
+                // library, then the Plex view closes
+                if self.plex.visible {
+                    return self.update(Message::ExitFullscreenOrClose);
+                }
+                if self.fullscreen {
+                    return self.set_fullscreen(false);
+                }
+                if self.show_playlist {
+                    self.show_playlist = false;
+                    self.refresh_menus();
+                    return Task::none();
+                }
+                if self.has_source() {
                     // stop and empty the queue: the phone's video list shows again
                     self.record_progress();
                     let mut tasks = Vec::new();
