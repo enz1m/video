@@ -2,7 +2,7 @@
   "app-id": "io.github.enzui.Video",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
-  "runtime-version": "26.08",
+  "runtime-version": "25.08",
   "sdk": "org.freedesktop.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
@@ -42,8 +42,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/video/releases/download/v0.1.4/video-cargo-vendor-0.1.4.tar.xz",
-          "sha256": "8a1dc13cb284129ddef3a57b1309e6737948c9004ba568522ad758318e69c7c6",
+          "url": "https://github.com/enz1m/video/releases/download/v0.1.5/video-cargo-vendor-0.1.5.tar.xz",
+          "sha256": "63dfd8a9012b07ae6f4568901eeff47c6f2bef9942bf6d058a8ab44b19c3541e",
           "strip-components": 1
         },
         {
