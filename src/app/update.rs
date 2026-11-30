@@ -415,44 +415,7 @@ impl App {
             }
             Message::ShowShortcuts => self.present(Dialog::Shortcuts),
             Message::CloseDialog => self.close_dialog(),
-            Message::PhoneBack => {
-                // the in-app file chooser closes first, as its Cancel
-                if self.chooser.is_fallback_open() {
-                    return self.update(Message::ChooserFallback(
-                        enzui_widgets::file_chooser::FallbackEvent::Cancel,
-                    ));
-                }
-                // the titlebar menu closes first, then a dialog (the URL form, info, …)
-                if self.titlebar_menu {
-                    return self.update(Message::TitlebarMenu(false));
-                }
-                if !self.dialogs.is_empty() {
-                    return self.close_dialog();
-                }
-                // the Plex browser walks back like Escape: a sign-in step, details, a
-                // library, then the Plex view closes
-                if self.plex.visible {
-                    return self.update(Message::ExitFullscreenOrClose);
-                }
-                if self.fullscreen {
-                    return self.set_fullscreen(false);
-                }
-                if self.show_playlist {
-                    self.show_playlist = false;
-                    self.refresh_menus();
-                    return Task::none();
-                }
-                if self.has_source() {
-                    // stop and empty the queue: the phone's video list shows again
-                    self.record_progress();
-                    let mut tasks = Vec::new();
-                    while !self.playlist.is_empty() {
-                        tasks.push(self.remove_from_queue(0));
-                    }
-                    return Task::batch(tasks);
-                }
-                Task::none()
-            }
+            Message::PhoneBack => self.phone_back(),
             Message::DialogEvent(event) => {
                 let (closed, focus) = self.dialogs.update(event);
                 self.forget_dialogs(&closed);
@@ -564,7 +527,7 @@ impl App {
         }
     }
 
-    fn set_fullscreen(&mut self, fullscreen: bool) -> Task<Message> {
+    pub(super) fn set_fullscreen(&mut self, fullscreen: bool) -> Task<Message> {
         self.fullscreen = fullscreen;
         let mode = if fullscreen {
             iced::window::Mode::Fullscreen

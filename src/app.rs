@@ -9,6 +9,7 @@ mod native_drop;
 pub(crate) mod queue_drop;
 pub(crate) use native_drop::{Delivery as NativeDelivery, Offer as FileOffer};
 mod open;
+mod phone;
 mod playback;
 mod plex;
 mod sources;
