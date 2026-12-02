@@ -31,15 +31,14 @@ pub(crate) enum Message {
     SurfacePress,
     SurfaceClick(u64),
     Backspace,
-    // Jump to a position, accurately.
     SeekTo(Duration),
-    // The scrubber moved to this many seconds.
+    // Scrubber position in seconds.
     Scrub(f32),
     ScrubStarted,
     ScrubReleased,
     // Request an accurate seek only if no newer scrub superseded `token`.
     ScrubSettled(u64),
-    // Move by this many milliseconds, back when negative.
+    // Signed offset in milliseconds.
     SkipBy(i64),
     // Seek to this fraction of the duration (the 0–9 keys).
     SeekFraction(f32),

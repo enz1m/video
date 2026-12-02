@@ -1525,7 +1525,6 @@ impl App {
             |result| Message::Plex(Event::Timeline(result)),
         )
     }
-    // The open library's saved-order key: the server and the library.
     fn library_sort_key(&self) -> Option<String> {
         let connected = self.plex.connected.as_ref()?;
         let library = connected.libraries.get(self.plex.library?)?;
@@ -1536,7 +1535,6 @@ impl App {
             .and_then(|key| self.settings.library_sorts.get(&key).copied())
             .unwrap_or_default()
     }
-    // Reloads what is on screen: the open title, the library page, or home.
     fn plex_refresh(&mut self) -> Task<Message> {
         if self.plex.connected.is_none() {
             return Task::none();
@@ -1551,7 +1549,6 @@ impl App {
         }
         self.plex_home()
     }
-    // Asks the server to scan the open library, or every library from home.
     fn plex_scan(&mut self) -> Task<Message> {
         let Some(connected) = &self.plex.connected else {
             return Task::none();

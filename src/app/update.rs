@@ -1,5 +1,3 @@
-//! The one place state changes: every message is routed from here.
-
 use super::menus::{self, SubtitleAction};
 use super::{App, Dialog, Message, Pick};
 use enzui_widgets::form_dialog::FormOutcome;

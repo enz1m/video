@@ -149,7 +149,6 @@ pub(crate) fn quality(current: Quality) -> Vec<MenuEntryModel> {
         .flat_map(|quality| {
             let entry = MenuEntryModel::command(quality.id(), quality.label())
                 .check(checked(quality == current));
-            // The original stands apart from the transcode presets.
             if quality.is_original() {
                 vec![entry, MenuEntryModel::separator("quality-rule")]
             } else {

@@ -189,9 +189,7 @@ impl App {
         };
         let outcomes = video.take_seek_outcomes();
         let update = video.poll();
-        // A wake that only hands over a decoded frame changes nothing on
-        // screen until the frame is uploaded (`FrameReady`), so it rebuilds
-        // and redraws no window.
+        // A decoded-frame wake needs no redraw until upload emits FrameReady.
         let unseen = update.status.is_none() && outcomes.is_empty();
         let shown = update
             .frame
@@ -416,8 +414,7 @@ impl App {
         self.settings
             .history
             .record(&entry, &title, position, status.duration, now_ms());
-        // The credits make a poor picture: an ended video keeps the one
-        // taken while it played, if any.
+        // Keep the in-play thumbnail when the video reaches its credits.
         let key = crate::model::history::thumbnail_key(&entry);
         let taken = if ended {
             self.thumbnails.contains_key(&key)
@@ -465,8 +462,6 @@ impl App {
         crate::l10n::perform(
             io::disk(move || {
                 persistence::save(&dir, &settings).map_err(|error| error.to_string())?;
-                // A thumbnail is a nicety: failing to write one is not worth
-                // a notice.
                 let _ = persistence::save_thumbnails(&dir, &fresh, &keep);
                 Ok(())
             }),
@@ -838,9 +833,7 @@ impl App {
         Task::batch([save, osd])
     }
 
-    /// Plays the audio track at `index`. enzUI Alpha 0.2 applies a switch
-    /// once data flows again, so a paused video prerolls at the same frame
-    /// to show the new track's choice at once.
+    // Preroll the paused video at its current frame to apply the selected track.
     pub(crate) fn select_audio(&self, index: i32) {
         let Ok(video) = &self.video else {
             return;
@@ -851,7 +844,6 @@ impl App {
         }
     }
 
-    // Shift subtitles by `delta_ms`; zero puts them back in sync.
     pub(crate) fn subtitle_delay(&mut self, delta_ms: i64) -> Task<Message> {
         let Ok(video) = &self.video else {
             return Task::none();

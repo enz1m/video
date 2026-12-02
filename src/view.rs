@@ -138,10 +138,7 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
             .into_element(),
         Message::ChooserFallback,
     );
-    // Playback is always presented dark, as QuickTime, GNOME's video player and
-    // every streaming app do: the scrim, the titlebar island and the control
-    // bar sit on the picture, and a light theme would put a white wash and
-    // white glass over the video.
+    // Keep playback chrome dark so overlays do not wash out the video.
     let page: Element<'_, Message> =
         if app.has_source() && !app.plex.visible && !theme.palette.is_dark() {
             iced::widget::themer(Some(playback_theme(theme).iced_theme()), page).into()
@@ -157,7 +154,6 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-/// The app theme in its dark palette, for the playback surface.
 pub(crate) fn playback_theme(theme: &enzui_theme::EnzTheme) -> enzui_theme::EnzTheme {
     let mut dark = theme.clone();
     if !theme.palette.is_dark() {

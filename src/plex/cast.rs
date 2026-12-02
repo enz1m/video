@@ -62,7 +62,7 @@ pub(crate) fn read(directory: &Path, thumb: &str) -> Option<Vec<u8>> {
     std::fs::read(file(directory, thumb)).ok()
 }
 
-// Stores `bytes` and prunes the oldest files beyond `DISK_LIMIT`; failures only cost a refetch.
+// Cache failures require only a refetch.
 pub(crate) fn write(directory: &Path, thumb: &str, bytes: &[u8]) {
     if std::fs::create_dir_all(directory).is_err() {
         return;

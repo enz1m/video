@@ -49,8 +49,7 @@ pub(crate) fn controls(app: &App, available_width: f32) -> Element<'_, Message> 
     // The app timeline localises digits and keeps hour width stable across the duration.
     snapshot.capabilities.seekable = false;
     snapshot.capabilities.has_audio = false;
-    // The composite bar has one shared glass backing, so transport must remain transparent.
-    // Controls only exist during playback, which is presented dark (see `view::root`).
+    // Transport controls stay transparent because the composite bar supplies their glass.
     let mut transport_tokens =
         MediaControlsTokens::from_palette(&super::playback_theme(app.themes.theme()).palette);
     transport_tokens.background = iced::Color::TRANSPARENT;

@@ -89,7 +89,6 @@ pub(crate) struct Selection {
     pub(crate) subtitle: Option<Choice>,
     pub(crate) applied: bool,
     pub(crate) streams: Option<PartStreams>,
-    /// A transcode carries the chosen tracks already, as its only ones.
     pub(crate) transcoded: bool,
 }
 

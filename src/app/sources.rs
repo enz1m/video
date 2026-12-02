@@ -305,7 +305,6 @@ impl App {
                 self.settings.sources.retain(|known| known != &source);
                 self.settings.source = 0;
                 self.plex.parked.remove(&source.key());
-                // The removed source's sign-in is forgotten, not parked.
                 self.plex.account = None;
                 let forget = if source.kind == Kind::Plex {
                     self.settings.plex_user.clear();

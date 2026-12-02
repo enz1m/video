@@ -82,8 +82,7 @@ fn modal<'a>(
 ) -> Element<'a, Message> {
     let sp = app.themes.theme().spacing;
     let bounded_body = enzui_widgets::scroll_view::enz_scroll_view(body)
-        // The window minus the title, the surface padding and a 48 px margin
-        // above and below: at `- 120` the whole surface overran the window.
+        // Reserve space for the title, padding and both exterior margins.
         .height(Length::Shrink.max((app.window_size.height - 220.0).max(100.0)))
         .into_element();
     let content = column![

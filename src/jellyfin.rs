@@ -163,7 +163,6 @@ impl<'a> Api<'a> {
         Ok((users.into_iter().map(UserDto::profile).collect(), quick))
     }
 
-    // Signs in by name; a wrong password returns `INCORRECT_PASSWORD`.
     pub(crate) async fn sign_in(
         &self,
         server: &Server,

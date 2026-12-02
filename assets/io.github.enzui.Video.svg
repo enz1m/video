@@ -14,8 +14,6 @@
     </filter>
   </defs>
 
-  <!-- landscape keyline; film frame 92 x 72 (18..110 x 28..100); screen 80 x 48 between the perforation strips;
-       play triangle: outline centre 65.5, centroid 62.3, their midpoint sits on the screen centre 64 -->
   <g filter="url(#enz-video-drop)">
     <rect x="18" y="28" width="92" height="72" rx="9" fill="#4A505C"/>
   </g>

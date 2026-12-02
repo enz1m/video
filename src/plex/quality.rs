@@ -160,8 +160,7 @@ impl ServerTracks {
     }
 }
 
-/// Asks Plex to describe the stream it may send: HLS in MPEG-TS with H.264
-/// video and AAC or MP3 audio, which GStreamer plays everywhere.
+// Request HLS in MPEG-TS with H.264 video and AAC or MP3 audio.
 const PLEX_PROFILE: &str = "add-transcode-target(type=videoProfile&context=streaming&protocol=hls\
                             &container=mpegts&videoCodec=h264&audioCodec=aac,mp3)";
 

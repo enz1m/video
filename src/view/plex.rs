@@ -531,8 +531,7 @@ impl From<String> for Eyebrow {
         }
     }
 }
-// The banner's main action: a solid button, so it leads over the artwork.
-// The banner keeps its dark scrim in both schemes, so the button is white.
+// The dark hero scrim requires a light primary button in both themes.
 fn hero_play<'a>(app: &App, label: impl Into<String>, event: Event) -> Element<'a, Message> {
     let mut tokens = enzui_widgets::tokens::ButtonTokens::from_palette(&app.themes.theme().palette);
     tokens.primary_bg = iced::Color::WHITE;
