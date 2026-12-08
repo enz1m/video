@@ -91,6 +91,8 @@ const fn bind(shortcut: Shortcut, command: Command, repeats: bool) -> Binding {
     }
 }
 
+const FULLSCREEN_ALTERNATE: Named = Named::F11;
+
 pub(crate) fn bindings() -> Vec<Binding> {
     let plain = Modifier::NONE;
     vec![
@@ -130,6 +132,11 @@ pub(crate) fn bindings() -> Vec<Binding> {
         ),
         bind(Shortcut::new(plain, 'm'), Command::Mute, false),
         bind(Shortcut::new(plain, 'f'), Command::Fullscreen, false),
+        bind(
+            Shortcut::new(plain, FULLSCREEN_ALTERNATE),
+            Command::Fullscreen,
+            false,
+        ),
         bind(Shortcut::new(plain, Named::Escape), Command::Escape, false),
         bind(Shortcut::new(plain, ','), Command::FrameBack, true),
         bind(Shortcut::new(plain, '.'), Command::FrameForward, true),
@@ -158,7 +165,10 @@ pub(crate) fn bindings() -> Vec<Binding> {
 pub(crate) fn catalog() -> Vec<enzui_core::ShortcutBinding<Command>> {
     bindings()
         .into_iter()
-        .filter(|binding| binding.command != Command::TogglePlayK)
+        .filter(|binding| {
+            binding.command != Command::TogglePlayK
+                && binding.shortcut.key().as_named() != Some(FULLSCREEN_ALTERNATE)
+        })
         .map(|binding| {
             let mut item = enzui_core::ShortcutBinding::new(
                 binding.command.id(),
@@ -169,6 +179,8 @@ pub(crate) fn catalog() -> Vec<enzui_core::ShortcutBinding<Command>> {
             .with_description(describe(binding.command));
             if binding.command == Command::TogglePlay {
                 item = item.with_alternate(Shortcut::new(Modifier::NONE, 'k'));
+            } else if binding.command == Command::Fullscreen {
+                item = item.with_alternate(Shortcut::new(Modifier::NONE, FULLSCREEN_ALTERNATE));
             }
             item
         })
@@ -366,6 +378,16 @@ mod tests {
             iced::event::Status::Ignored,
             iced::window::Id::unique(),
         )
+    }
+
+    #[test]
+    fn f11_toggles_fullscreen_once_per_press() {
+        let f11 = || Key::Named(Named::F11);
+        assert!(matches!(
+            decoded(f11(), Modifiers::empty(), false),
+            Some(Message::ToggleFullscreen)
+        ));
+        assert!(decoded(f11(), Modifiers::empty(), true).is_none());
     }
 
     #[test]
