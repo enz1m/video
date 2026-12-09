@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.8" date="2026-12-09">
+      <description><p>Press F11 to enter or leave full screen.</p></description>
+    </release>
     <release version="0.1.7" date="2026-12-02">
       <description><p>Video follows your system theme.</p></description>
     </release>
