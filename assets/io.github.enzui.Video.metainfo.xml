@@ -23,6 +23,9 @@
   <content_rating type="oars-1.1"/>
   <developer id="io.github.enzui"><name>enzUI contributors</name></developer>
   <releases>
+    <release version="0.1.9" date="2026-12-10">
+      <description><p>Interface and accessibility improvements.</p></description>
+    </release>
     <release version="0.1.8" date="2026-12-09">
       <description><p>Press F11 to enter or leave full screen.</p></description>
     </release>
