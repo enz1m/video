@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.11" date="2026-12-12">
+      <description><p>Hardware-decoded video goes straight to the screen without copying frames through the processor, so playback uses about a third of the processor time, and HDR video is tone-mapped for standard displays. Scrolling long lists reuses the rows already on screen, software rendering skips hidden work, and keyboard focus stays visible on selected rows and highlighted cards.</p></description>
+    </release>
     <release version="0.1.10" date="2026-12-12">
       <description><p>Opens faster and uses less memory.</p></description>
     </release>
