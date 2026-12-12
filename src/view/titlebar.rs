@@ -268,7 +268,7 @@ fn actions(app: &App) -> Vec<ActionItem<'_, Message>> {
             "camera",
             enzui_core::localization::text("video-save-frame-as-picture-a001d0"),
             Message::SaveFrame,
-            app.presenter.handle().is_some(),
+            app.picture.is_some() || app.presenter.handle().is_some(),
             Some(Command::SaveFrame),
         ),
         overflow(

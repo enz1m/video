@@ -121,6 +121,7 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
     let with_dialog = dialogs::over(app, menu);
     let window = stack([
         with_dialog,
+        enzui_external_image::enz_external_image_probe().into(),
         enz_toast_overlay(
             app.toasts.view().map(Message::Toast),
             ToastOverlayPlacement::default().bottom_inset(

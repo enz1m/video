@@ -2,7 +2,9 @@
 
 mod chooser;
 mod dialogs;
+pub(crate) mod gpu;
 mod io;
+use gpu::Player as VideoService;
 mod menus;
 mod message;
 mod native_drop;
@@ -26,7 +28,7 @@ use crate::persistence::{self, Settings};
 use enzui_core::menu_model::{MenuModel, MenuState};
 use enzui_core::portal::inhibit::IdleInhibitor;
 use enzui_core::theme_file::integration::ThemeIntegration;
-use enzui_services::media::{VideoService, VideoServiceConfig, VideoStatus};
+use enzui_services::media::{VideoServiceConfig, VideoStatus};
 use enzui_widgets::file_chooser::ChooserSession;
 use enzui_widgets::toast_host::{ToastExpirySchedule, ToastHost};
 use enzui_widgets::video::LatestFramePresenter;
@@ -85,6 +87,7 @@ pub(crate) struct App {
     pub(crate) status: VideoStatus,
     service_selection: Option<crate::plex::playback::Selection>,
     recovery: playback::Recovery,
+    pub(crate) picture: Option<gpu::Picture>,
     pub(crate) presenter: LatestFramePresenter,
     pub(crate) playlist: Playlist,
     pub(crate) queue_drag_owner: String,
@@ -232,6 +235,7 @@ impl App {
             status,
             service_selection: None,
             recovery: playback::Recovery::default(),
+            picture: None,
             presenter: LatestFramePresenter::new(),
             playlist,
             queue_drag_owner: format!(

@@ -64,6 +64,7 @@ impl App {
         self.recovery = Recovery::default();
         self.load_token = self.load_token.wrapping_add(1);
         let token = self.load_token;
+        self.picture = None;
         self.presenter.clear();
         self.scrub = None;
         self.scrub_dragging = false;
@@ -189,8 +190,21 @@ impl App {
         };
         let outcomes = video.take_seek_outcomes();
         let update = video.poll();
-        // A decoded-frame wake needs no redraw until upload emits FrameReady.
-        let unseen = update.status.is_none() && outcomes.is_empty();
+        let incoming = video.take_picture();
+        let unseen = update.status.is_none() && outcomes.is_empty() && incoming.is_none();
+        if let Some(current) = &self.picture {
+            current.check();
+        }
+        let mut check = Task::none();
+        if update.frame.is_some() {
+            self.picture = None;
+        } else if let Some(picture) = incoming {
+            self.picture = Some(picture);
+            self.presenter.clear();
+            self.refresh_menus();
+            // A paused preroll may never produce another frame or status wake.
+            check = after(Duration::from_millis(1200), Message::VideoWake);
+        }
         let shown = update
             .frame
             .and_then(|frame| self.presenter.offer(frame))
@@ -238,7 +252,7 @@ impl App {
         } else {
             Task::none()
         };
-        Task::batch([shown, changed, invalidation])
+        Task::batch([shown, changed, invalidation, check])
     }
 
     pub(super) fn status_changed(&mut self, status: VideoStatus) -> Task<Message> {
@@ -424,11 +438,15 @@ impl App {
         if taken || !self.status.has_video {
             return;
         }
-        let thumb = match (self.presenter.size(), self.presenter.pixels()) {
-            (Some((width, height)), Some(pixels)) => {
-                crate::model::thumbnail::shrink(width, height, pixels)
+        let thumb = if let Some(picture) = &self.picture {
+            picture.thumbnail.clone()
+        } else {
+            match (self.presenter.size(), self.presenter.pixels()) {
+                (Some((width, height)), Some(pixels)) => {
+                    crate::model::thumbnail::shrink(width, height, pixels)
+                }
+                _ => None,
             }
-            _ => None,
         };
         if let Some(thumb) = thumb {
             self.thumbnails.insert(
@@ -507,6 +525,7 @@ impl App {
         }
         self.recovery.pending = false;
         self.pending_seek = None;
+        self.picture = None;
         self.presenter.clear();
         self.load_with(token, None)
     }

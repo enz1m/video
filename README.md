@@ -34,7 +34,9 @@ Film images and library artwork belong to their respective rights holders.
 ## Build and run
 
 Use Rust **1.99.1** and the native development libraries for GStreamer
-(base/video/audio/app), GLib/GIO, Wayland/XKB and Vulkan/EGL. A C/C++ compiler and pkg-config are required. The
+(base/video/audio/app/GL), GLib/GIO, Wayland/XKB, Vulkan, desktop OpenGL, EGL
+and GBM (with modifier allocation support). A C compiler and pkg-config are
+required. The
 minimum supported Rust version is **1.95**. Install GStreamer plugins for your
 media; base, good, bad, ugly and libav provide broad codec coverage.
 
@@ -50,6 +52,20 @@ cargo run --locked -- --plex
 The lockfile pins [enzUI](https://github.com/enz1m/enzui) and its foundation forks.
 Cargo fetches them from GitHub. Wayland is the default. Build with
 `--features x11` to enable X11.
+
+## Video output
+
+On Wayland, install the GStreamer GL plugin and the driver’s decoder plugin
+(va or nvcodec). The GL sink converts decoded surfaces to RGB, tone maps
+BT.2100 PQ and HLG for SDR, and blits into renderer-compatible DMA-BUFs.
+The renderer retains each surface until it finishes sampling. A first-frame
+thumbnail and explicit frame saves still read pixels back. Software decoding
+can feed the same GL sink when the codec has no hardware decoder.
+
+The standard RGBA sink remains available for software rendering, missing
+plugins and unsupported imports. Set `ENZUI_VIDEO_DISABLE_GL=1` to select
+it explicitly. This sink does not apply the GL tone mapper. The GL shader
+uses an 8-bit RGB intermediate and assumes a 1000-nit HLG reference display.
 
 ## Opening media
 

@@ -255,6 +255,7 @@ impl App {
             Some(path) => {
                 self.record_progress();
                 self.load_token = self.load_token.wrapping_add(1);
+                self.picture = None;
                 self.presenter.clear();
                 self.load_with(self.load_token, Some(path))
             }

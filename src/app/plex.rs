@@ -19,6 +19,7 @@ impl App {
             self.plex.auto_next = false;
             self.service_selection = None;
             self.playlist.replace(vec![]);
+            self.picture = None;
             self.presenter.clear();
             self.pending_seek = None;
             self.video = super::create_video_service();

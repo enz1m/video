@@ -185,7 +185,12 @@ fn info(app: &App) -> Element<'_, Message> {
             rate_label(status.rate),
         ));
     }
-    if let Some((width, height)) = app.presenter.size() {
+    if let Some((width, height)) = app
+        .picture
+        .as_ref()
+        .and_then(crate::app::gpu::Picture::size)
+        .or_else(|| app.presenter.size())
+    {
         rows.push((
             enzui_core::localization::text("video-frame-size-cb90c0"),
             format!(
