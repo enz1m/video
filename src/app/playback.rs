@@ -34,6 +34,19 @@ fn after(delay: Duration, message: Message) -> Task<Message> {
 }
 
 impl App {
+    pub(super) fn video_thumbnail(&self) -> Option<crate::model::thumbnail::Thumbnail> {
+        if let Some(picture) = &self.picture {
+            picture.thumbnail.clone()
+        } else {
+            match (self.presenter.size(), self.presenter.pixels()) {
+                (Some((width, height)), Some(pixels)) => {
+                    crate::model::thumbnail::shrink(width, height, pixels)
+                }
+                _ => None,
+            }
+        }
+    }
+
     pub(crate) fn osd(&mut self, text: impl Into<String>) -> Task<Message> {
         self.osd_token = self.osd_token.wrapping_add(1);
         self.osd = Some(Osd {
@@ -170,6 +183,11 @@ impl App {
         let Ok(video) = &mut self.video else {
             return stop;
         };
+        self.media.state.replace_source_at(
+            source.clone(),
+            enzui_services::media::Generation::from_raw(token),
+        );
+        self.media.stopped = false;
         video.load(source, options);
         self.status = video.status();
         self.playing = Some(entry);
@@ -240,6 +258,9 @@ impl App {
                 if self.pending_seek.is_none() && !self.scrub_dragging {
                     if let Some(actual) = outcome.actual {
                         self.status.position = actual;
+                        if outcome.result.is_ok() {
+                            self.media.confirm_seek(actual);
+                        }
                     }
                     self.scrub = None;
                     self.position_anchor = self.status.position;
@@ -438,16 +459,7 @@ impl App {
         if taken || !self.status.has_video {
             return;
         }
-        let thumb = if let Some(picture) = &self.picture {
-            picture.thumbnail.clone()
-        } else {
-            match (self.presenter.size(), self.presenter.pixels()) {
-                (Some((width, height)), Some(pixels)) => {
-                    crate::model::thumbnail::shrink(width, height, pixels)
-                }
-                _ => None,
-            }
-        };
+        let thumb = self.video_thumbnail();
         if let Some(thumb) = thumb {
             self.thumbnails.insert(
                 key.clone(),
@@ -540,6 +552,7 @@ impl App {
     }
 
     pub(crate) fn toggle_play(&mut self) -> Task<Message> {
+        self.media.stopped = false;
         self.plex.auto_next = false;
         if self.recovery.pending {
             self.recovery.pending = false;
@@ -569,6 +582,7 @@ impl App {
     }
 
     pub(crate) fn seek_to(&mut self, at: Duration) -> Task<Message> {
+        self.media.stopped = false;
         self.scrub_token = self.scrub_token.wrapping_add(1);
         if !self.status.seekable || self.video.is_err() {
             self.scrub = None;

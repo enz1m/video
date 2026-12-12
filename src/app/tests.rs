@@ -549,3 +549,128 @@ fn episode_end_requests_the_next_episode_once_and_rejects_old_lookup_results() {
     assert!(!app.plex.auto_next);
     assert!(app.plex.next_episode.is_none());
 }
+
+#[test]
+fn desktop_controls_follow_the_loaded_track_and_reject_late_seeks() {
+    use enzui_services::media::{MprisCall, PlaybackStatus, mpris::track_id};
+    let mut fixture = fixture("desktop-controls", true);
+    let second = fixture.scratch.path().join("second.mkv");
+    std::fs::copy(CLIP, &second).expect("copy");
+    let app = &mut fixture.app;
+    assert!(!app.media_properties().can_control);
+    open(app, &[CLIP.into(), second]);
+    until(app, "playable", |app| {
+        app.status.is_playing() && app.status.seekable
+    });
+    let first = app.media_properties();
+    assert_eq!(first.playback_status, PlaybackStatus::Playing);
+    assert!(first.can_go_next && !first.can_go_previous && first.can_seek);
+    assert!(matches!(
+        first.title.as_deref(),
+        Some("Fixture clip" | "clip.mkv")
+    ));
+    assert!(first.length_micros.is_some_and(|length| length > 1_000_000));
+    let command = |app: &mut App, call| {
+        let task = app.media_call(call);
+        settle(app, task);
+    };
+    command(app, MprisCall::Pause);
+    until(app, "paused", |app| {
+        app.media_properties().playback_status == PlaybackStatus::Paused
+    });
+    command(
+        app,
+        MprisCall::Seek {
+            offset: 500_000,
+            micros: true,
+        },
+    );
+    assert!(app.pending_seek.is_some());
+    until(app, "seek confirmed", |app| app.pending_seek.is_none());
+    command(app, MprisCall::Next);
+    until(app, "next", |app| {
+        app.status.is_playing() && app.status.seekable
+    });
+    let next = app.media_properties();
+    assert!(next.can_go_previous && !next.can_go_next);
+    assert_ne!(first.generation, next.generation);
+    for (generation, micros) in [
+        (first.generation, 1_000_000),
+        (next.generation, -1),
+        (next.generation, i64::MAX),
+    ] {
+        command(
+            app,
+            MprisCall::SetPosition {
+                track: track_id(generation),
+                micros,
+            },
+        );
+        assert!(app.pending_seek.is_none());
+    }
+    command(
+        app,
+        MprisCall::SetPosition {
+            track: track_id(next.generation),
+            micros: 1_000_000,
+        },
+    );
+    assert!(app.pending_seek.is_some());
+    command(app, MprisCall::Previous);
+    until(app, "previous", |app| {
+        app.status.is_playing() && app.media_properties().can_go_next
+    });
+    assert_eq!(app.playlist.current(), Some(&Entry::File(CLIP.into())));
+    command(app, MprisCall::Stop);
+    until(app, "rewound", |app| {
+        !app.status.is_playing() && app.pending_seek.is_none()
+    });
+    assert_eq!(
+        app.media_properties().playback_status,
+        PlaybackStatus::Stopped
+    );
+    command(app, MprisCall::PlayPause);
+    until(app, "resumed", |app| app.status.is_playing());
+}
+
+#[test]
+fn desktop_metadata_never_falls_back_to_a_stream_address() {
+    let mut fixture = fixture("desktop-metadata", false);
+    let app = &mut fixture.app;
+    let address = "https://example.invalid/private/path?token=hidden";
+    app.playing = Some(Entry::Url(address.into()));
+    app.status.source_name = Some(address.into());
+    app.status.title = Some(address.into());
+    let properties = app.media_properties();
+    assert_eq!(properties.title.as_deref(), Some("Video"));
+    assert!(properties.art_url.is_none() && properties.album.is_none());
+}
+
+#[test]
+fn desktop_artwork_expires_with_its_track() {
+    let mut fixture = fixture("desktop-art", false);
+    let app = &mut fixture.app;
+    let art = || {
+        std::sync::Arc::new(
+            tempfile::NamedTempFile::new_in(fixture.scratch.path()).expect("artwork"),
+        )
+    };
+    app.playing = Some(Entry::File(CLIP.into()));
+    app.status.source_name = Some("clip.mkv".into());
+    app.load_token = 2;
+    let stale = art();
+    let path = stale.path().to_owned();
+    send(app, Message::Media(mpris::Event::Artwork(1, Some(stale))));
+    assert!(app.media_properties().art_url.is_none());
+    assert!(!path.exists());
+    let current = art();
+    let path = current.path().to_owned();
+    send(app, Message::Media(mpris::Event::Artwork(2, Some(current))));
+    assert_eq!(
+        app.media_properties().art_url,
+        Some(url::Url::from_file_path(&path).expect("absolute").into())
+    );
+    app.playing = None;
+    send(app, Message::Media(mpris::Event::Wake));
+    assert!(!path.exists());
+}

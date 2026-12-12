@@ -7,6 +7,7 @@ mod io;
 use gpu::Player as VideoService;
 mod menus;
 mod message;
+mod mpris;
 mod native_drop;
 pub(crate) mod queue_drop;
 pub(crate) use native_drop::{Delivery as NativeDelivery, Offer as FileOffer};
@@ -78,6 +79,7 @@ pub(crate) enum QueueCommand {
 }
 
 pub(crate) struct App {
+    media: mpris::Controls,
     pub(crate) instance: crate::desktop::Instance,
     native_drop: native_drop::NativeDrop,
     pub(crate) plex: crate::plex::State,
@@ -189,6 +191,7 @@ impl App {
         (
             app,
             iced::Task::batch([
+                mpris::connect(),
                 boot.map(|event| Message::Theme(Box::new(event))),
                 opened,
                 plex_boot,
@@ -226,6 +229,7 @@ impl App {
                 .clone_into(&mut settings.plex_client_id);
         }
         let mut app = Self {
+            media: mpris::Controls::default(),
             instance: crate::desktop::Instance::default(),
             native_drop: native_drop::NativeDrop::default(),
             plex: crate::plex::State::new(settings.plex_server.clone()),
@@ -402,6 +406,7 @@ impl App {
         };
         iced::Subscription::batch([
             self.instance.subscription(),
+            self.media.subscription(),
             enzui_core::system_status::memory_subscription().map(Message::MemoryPressure),
             enzui_core::system_sleep::subscription(DESKTOP_APP_ID).map(Message::Sleep),
             enzui_core::portal::session_monitor::subscription().map(Message::Session),

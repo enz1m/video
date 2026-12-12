@@ -26,6 +26,7 @@ Film images and library artwork belong to their respective rights holders.
 ## Features
 
 - Local and network playback with seeking, volume, speed, audio and subtitle controls.
+- Desktop media controls with queue navigation, seeking and video thumbnails over MPRIS.
 - Queues, native drag and drop, recent media, resume positions and session persistence.
 - Plex, Jellyfin and Emby browsing, search, artwork, movie details and episode navigation.
 - Account/profile isolation, protected profiles and keyring-backed credentials.

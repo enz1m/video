@@ -13,6 +13,7 @@
     "--device=dri",
     "--share=network",
     "--socket=pulseaudio",
+    "--own-name=org.mpris.MediaPlayer2.Video",
     "--talk-name=org.freedesktop.secrets",
     "--filesystem=xdg-videos:ro"
   ],

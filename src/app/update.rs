@@ -9,7 +9,13 @@ use iced::Task;
 impl App {
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
         enzui_core::crash_report::observe(&message);
+        let timeline_frame = matches!(message, Message::TimelineFrame);
         let task = self.route(message);
+        let media = if timeline_frame {
+            Task::none()
+        } else {
+            self.publish_media()
+        };
         if !self.queue_available() {
             self.show_playlist = false;
             self.queue_context.close();
@@ -30,7 +36,7 @@ impl App {
         let _ = self
             .toasts
             .sync_expiry(&mut self.toast_schedule, std::time::Instant::now());
-        task
+        Task::batch([task, media])
     }
 
     pub(crate) fn toast(&mut self, text: impl Into<String>) {
@@ -54,6 +60,7 @@ impl App {
                 task
             }
             Message::VideoWake => self.video_wake(),
+            Message::Media(event) => self.media_event(event),
             Message::TimelineFrame => Task::none(),
             Message::RetryMedia(token) => self.retry_media(token),
             Message::FrameReady(ready) => {
