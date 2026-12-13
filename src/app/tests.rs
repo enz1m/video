@@ -1,10 +1,7 @@
 //! Playback and asynchronous application workflows through the real reducer.
 
 use super::*;
-use enzui_core::menu_model::{CheckState, EntryId};
-use enzui_services::media::PlaybackState;
 use enzui_test_support::test_scratch::ScratchDir;
-use enzui_widgets::menu_button::MenuButtonEvent;
 use iced::advanced::renderer::Headless;
 
 // The clip includes English and French audio and an English subtitle track.
@@ -44,21 +41,22 @@ fn settle(app: &mut App, task: iced::Task<Message>) {
     let mut pending = vec![task];
     let mut image_renderer = None;
     while let Some(task) = pending.pop() {
-        let Some(stream) = iced_test::runtime::task::into_stream(task) else {
+        let Some(stream) = iced_runtime::task::into_stream(task) else {
             continue;
         };
         let messages: Vec<Message> = runtime.block_on(async {
-            use iced_test::futures::futures::StreamExt;
+            use iced::futures::StreamExt;
             stream
                 .filter_map(|action| {
                     let message = match action {
-                        iced_test::runtime::Action::Output(message) => Some(message),
-                        iced_test::runtime::Action::Image(
-                            iced_test::runtime::image::Action::Allocate(handle, sender),
-                        ) => {
+                        iced_runtime::Action::Output(message) => Some(message),
+                        iced_runtime::Action::Image(iced_runtime::image::Action::Allocate(
+                            handle,
+                            sender,
+                        )) => {
                             let renderer = image_renderer.get_or_insert_with(|| {
-                                iced_test::futures::futures::executor::block_on(
-                                    <iced_test::renderer::Renderer as Headless>::new(
+                                iced::futures::executor::block_on(
+                                    <iced::Renderer as Headless>::new(
                                         Default::default(),
                                         Some("tiny-skia"),
                                     ),

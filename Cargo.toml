@@ -72,7 +72,7 @@ cc = "1"
 pkg-config = "0.3"
 
 [dev-dependencies]
-iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a" }
+iced_runtime = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a" }
 tokio = { version = "1", default-features = false, features = ["rt", "time", "test-util"] }
 enzui-test-support = { git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
 
