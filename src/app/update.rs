@@ -568,10 +568,14 @@ impl App {
                 return Task::none();
             };
             (info.width(), info.height(), Some(sample), None)
-        } else if let (Some((width, height)), Some(pixels)) =
-            (self.presenter.size(), self.presenter.pixels())
+        } else if let Some(iced::widget::image::Handle::Rgba {
+            width,
+            height,
+            pixels,
+            ..
+        }) = self.presenter.handle()
         {
-            (width, height, None, Some(pixels.to_vec()))
+            (*width, *height, None, Some(pixels.clone()))
         } else {
             return Task::none();
         };
@@ -587,12 +591,11 @@ impl App {
         let stem = format!("{} {at}", crate::view::file_stem(&title));
         crate::l10n::perform(
             super::io::disk(move || {
-                let pixels = rgba
-                    .or_else(|| texture.as_ref().and_then(super::gpu::pixels))
-                    .ok_or_else(|| {
-                        std::io::Error::from(std::io::ErrorKind::InvalidData).to_string()
-                    })?;
-                crate::persistence::save_frame(&dir, &stem, width, height, &pixels)
+                let readback = texture.as_ref().and_then(super::gpu::pixels);
+                let pixels = rgba.as_deref().or(readback.as_deref()).ok_or_else(|| {
+                    std::io::Error::from(std::io::ErrorKind::InvalidData).to_string()
+                })?;
+                crate::persistence::save_frame(&dir, &stem, width, height, pixels)
                     .map_err(|error| error.to_string())
             }),
             Message::FrameSaved,
