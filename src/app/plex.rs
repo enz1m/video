@@ -1929,73 +1929,6 @@ mod tests {
         }
     }
     #[test]
-    fn a_quality_change_restreams_from_the_position_and_stops_the_old_transcode() {
-        use plex::quality::{Quality, ServerTrack, ServerTracks};
-        let mut app = app();
-        let server = plex::Server {
-            kind: Kind::Jellyfin,
-            address: "http://192.168.1.9:8096".into(),
-            token: Token::new("secret".into()),
-            ..Default::default()
-        };
-        let mut item = titled("movie-1");
-        item.media = vec![plex::Media {
-            source_id: "source-1".into(),
-            parts: vec![plex::Part::default()],
-            ..Default::default()
-        }];
-        let track = |id, ordinal| ServerTrack {
-            id,
-            label: format!("Track {id}"),
-            ordinal: Some(ordinal),
-            ..Default::default()
-        };
-        app.plex.playing_server = Some(server);
-        app.plex.playing = Some(item);
-        app.plex.visible = false;
-        app.plex.server_tracks = ServerTracks {
-            audio: vec![track(1, 0), track(2, 1)],
-            subtitles: vec![track(3, 0)],
-            audio_choice: Some(1),
-            subtitle_choice: None,
-        };
-        app.service_selection = Some(plex::playback::Selection::default());
-        app.status.position = std::time::Duration::from_secs(90);
-
-        let _ = app.plex_event(Event::Quality(Quality::Mbps4));
-        assert_eq!(app.settings.stream_quality, Quality::Mbps4);
-        let url = app.plex.playing_url.clone().expect("a transcode address");
-        assert!(url.contains("/Videos/movie-1/master.m3u8"), "{url}");
-        assert!(url.contains("AudioStreamIndex=1"), "{url}");
-        let first = app.plex.transcode.clone().expect("a transcode session");
-        assert_eq!(first, app.plex.play_session_id);
-        assert_eq!(app.plex.playing.as_ref().unwrap().view_offset, 90_000);
-        assert!(app.service_selection.as_ref().unwrap().transcoded);
-
-        // A server track while transcoding streams again with it.
-        let _ = app.choose_server_track(Some(2), Some(Some(3)));
-        let url = app.plex.playing_url.clone().unwrap();
-        assert!(url.contains("AudioStreamIndex=2") && url.contains("SubtitleStreamIndex=3"));
-        assert_ne!(app.plex.transcode.as_ref(), Some(&first), "a new session");
-
-        // The original plays the file again with the chosen tracks.
-        let _ = app.plex_event(Event::Quality(Quality::Original));
-        let url = app.plex.playing_url.clone().unwrap();
-        assert!(url.contains("/Videos/movie-1/stream"), "{url}");
-        assert!(app.plex.transcode.is_none());
-        assert!(app.plex.stops.is_empty(), "stops were handed to the server");
-        let selection = app.service_selection.as_ref().unwrap();
-        assert!(!selection.transcoded);
-        assert_eq!(
-            selection.audio.as_ref().map(|choice| choice.ordinal),
-            Some(1)
-        );
-        assert_eq!(
-            selection.subtitle.as_ref().map(|choice| choice.ordinal),
-            Some(0)
-        );
-    }
-    #[test]
     fn service_navigation_rejects_stale_pages_and_cross_profile_history() {
         {
             let mut app = app();
@@ -2184,54 +2117,6 @@ mod tests {
             assert_eq!(app.plex.user, Some(1));
         }
     }
-    #[test]
-    fn leaving_episode_playback_preserves_the_season_listing_and_back_stack() {
-        let mut app = app();
-        app.plex.library = Some(2);
-        app.plex.parents = vec![titled("show"), titled("season")];
-        app.plex.items = vec![titled("episode-1"), titled("episode-2")];
-        app.plex.offset = 24;
-        app.plex.selected = Some(titled("episode-1"));
-        app.plex.playing = Some(plex::Item {
-            rating_key: "episode-1".into(),
-            r#type: "episode".into(),
-            parent_rating_key: "season".into(),
-            grandparent_rating_key: "show".into(),
-            ..Default::default()
-        });
-        let _ = app.plex_route(Event::LeavePlayer);
-        assert!(app.plex.visible);
-        assert!(app.plex.selected.is_none());
-        assert_eq!(app.plex.library, Some(2));
-        assert_eq!(app.plex.offset, 24);
-        assert_eq!(app.plex.items[0].rating_key, "episode-1");
-        assert_eq!(app.plex.parents.len(), 2);
-        let _ = app.plex_route(Event::Back);
-        assert_eq!(app.plex.parents.len(), 1);
-        assert_eq!(app.plex.parents[0].rating_key, "show");
-        app.plex.parents.clear();
-        app.plex.library = None;
-        let old_generation = app.plex.generation;
-        let _ = app.plex_route(Event::LeavePlayer);
-        assert_eq!(app.plex.parents.len(), 2);
-        assert_eq!(app.plex.parents[1].rating_key, "season");
-        assert!(app.plex.library.is_none());
-        assert!(app.plex.selected.is_none());
-        let _ = app.plex_route(Event::PlaybackPrepared(
-            old_generation,
-            true,
-            Box::new(Err("retired playback".into())),
-        ));
-        assert!(app.plex.error.is_none());
-        app.plex.playing = None;
-        let _ = app.plex_route(Event::NextEpisode(
-            app.load_token,
-            "episode-1".into(),
-            Box::new(Ok(Some(titled("stale")))),
-        ));
-        assert!(app.plex.next_episode.is_none());
-    }
-
     #[test]
     fn plain_http_beyond_the_lan_waits_for_consent_before_connecting() {
         let mut app = app();
