@@ -23,6 +23,9 @@
   <content_rating type="oars-1.1"/>
   <developer id="io.github.enzui"><name>enzUI contributors</name></developer>
   <releases>
+    <release version="0.1.13" date="2026-12-13">
+      <description><p>Fix playback stalls when streaming from Plex.</p></description>
+    </release>
     <release version="0.1.12" date="2026-12-12">
       <description><p>Control playback and queue navigation from desktop media controls.</p></description>
     </release>
