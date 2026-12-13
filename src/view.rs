@@ -60,7 +60,7 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
             titlebar::action_island(app)
         })
         .titlebar_island_ink(enzui_theme::GlassInk::Theme)
-        .titlebar_scrim(app.has_source() && !app.plex.visible)
+        .titlebar_scrim(app.has_source() || app.plex.visible)
         .sidebar(|| playlist::panel(app))
         .sidebar_titlebar(|| playlist::header(app))
         .sidebar_label(enzui_core::localized!("video-queue-e75185", "value0" => app.playlist.len()))
@@ -165,30 +165,7 @@ pub(crate) fn playback_theme(theme: &enzui_theme::EnzTheme) -> enzui_theme::EnzT
 
 fn content<'a>(app: &'a App, geometry: &ShellGeometry) -> Element<'a, Message> {
     if app.plex.visible {
-        let tint = iced::Color {
-            a: 0.12,
-            ..app.themes.theme().palette.background
-        };
-        let fade = container(iced::widget::Space::new())
-            .width(Length::Fill)
-            .height(geometry.content_inset[0] * 1.5)
-            .style(move |_| container::Style {
-                background: Some(iced::Background::Gradient(
-                    iced::gradient::Linear::new(iced::Radians(std::f32::consts::PI))
-                        .add_stop(0.0, tint)
-                        .add_stop(
-                            0.5,
-                            iced::Color {
-                                a: tint.a / 2.0,
-                                ..tint
-                            },
-                        )
-                        .add_stop(1.0, iced::Color { a: 0.0, ..tint })
-                        .into(),
-                )),
-                ..Default::default()
-            });
-        return stack![plex::page(app, geometry), fade].into();
+        return plex::page(app, geometry);
     }
     if !app.has_source() {
         return surface::start_page(app, geometry);

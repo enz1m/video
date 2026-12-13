@@ -1,7 +1,7 @@
 [package]
 name = "video-app"
 default-run = "video-app"
-version = "0.1.13"
+version = "0.1.14"
 authors = ["enzUI contributors"]
 edition = "2024"
 publish = false
@@ -48,20 +48,20 @@ opt-level = 2
 gstreamer = "0.23"
 gstreamer-app = "0.23"
 gstreamer-video = { version = "0.23", features = ["v1_18"] }
-enzui-external-image = { git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
+enzui-external-image = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
 iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "canvas", "svg", "a11y", "image-without-codecs", "tokio"] }
-enzui-core = { features = ["accesskit", "application-dbus", "activation-native-iced"], git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
-enzui-resources = { default-features = false, git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
-enzui-services = { features = ["gstreamer", "mpris", "secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
+enzui-core = { features = ["accesskit", "application-dbus", "activation-native-iced"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-resources = { default-features = false, git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-services = { features = ["gstreamer", "mpris", "secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
 url = "2"
 tempfile = "3"
 futures-util = "0.3"
 quick-xml = { version = "0.38", features = ["serialize"] }
-enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
-enzui-icons = { git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
-enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
-enzui-widgets = { features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
+enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-icons = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-widgets = { features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
@@ -74,7 +74,7 @@ pkg-config = "0.3"
 [dev-dependencies]
 iced_runtime = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a" }
 tokio = { version = "1", default-features = false, features = ["rt", "time", "test-util"] }
-enzui-test-support = { git = "https://github.com/enz1m/enzui.git", rev = "44c719aeee7c33490e6ef70d7ba8af1076e3ff12" }
+enzui-test-support = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
 
 [patch.crates-io]
 zbus_macros = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }

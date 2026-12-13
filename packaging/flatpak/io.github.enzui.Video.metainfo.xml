@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.14" date="2026-12-13">
+      <description><p>The player and Plex now share a shorter titlebar fade.</p></description>
+    </release>
     <release version="0.1.13" date="2026-12-13">
       <description><p>Fix playback stalls when streaming from Plex.</p></description>
     </release>
