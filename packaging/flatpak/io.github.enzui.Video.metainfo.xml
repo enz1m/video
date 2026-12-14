@@ -40,6 +40,7 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.16" date="2026-12-14"><description><p>Keep the frame selected when you release the timeline after a fast drag.</p></description></release>
     <release version="0.1.15" date="2026-12-14">
       <description><p>Save video frames without decoding their pixels again.</p></description>
     </release>

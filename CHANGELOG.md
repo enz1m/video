@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.16
+
+- Keep the frame selected when you release the timeline after a fast drag.
+
 ## 0.1.15
 
 - Save video frames without decoding their pixels again.
