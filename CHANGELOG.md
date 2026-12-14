@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.15
+
+- Save video frames without decoding their pixels again.
+
 ## 0.1.14
 
 - The player and Plex now share a shorter titlebar fade.

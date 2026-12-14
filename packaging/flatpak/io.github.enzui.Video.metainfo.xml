@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.15" date="2026-12-14">
+      <description><p>Save video frames without decoding their pixels again.</p></description>
+    </release>
     <release version="0.1.14" date="2026-12-13">
       <description><p>The player and Plex now share a shorter titlebar fade.</p></description>
     </release>
