@@ -21,6 +21,7 @@ impl App {
             self.playlist.replace(vec![]);
             self.picture = None;
             self.presenter.clear();
+            self.preview_seek = None;
             self.pending_seek = None;
             self.video = super::create_video_service();
             self.status = Default::default();
