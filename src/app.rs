@@ -117,6 +117,7 @@ pub(crate) struct App {
     surface_click: u64,
     position_anchor: Duration,
     position_received: Instant,
+    preview_seek: Option<enzui_services::media::video_service::SeekRequest>,
     pending_seek: Option<enzui_services::media::video_service::SeekRequest>,
     scrub_token: u64,
     // Bumped per load, so a late sibling-subtitle answer for an earlier
@@ -269,6 +270,7 @@ impl App {
             surface_click: 0,
             position_anchor: Duration::ZERO,
             position_received: Instant::now(),
+            preview_seek: None,
             pending_seek: None,
             scrub_token: 0,
             load_token: 0,
