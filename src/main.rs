@@ -16,7 +16,7 @@ use app::App;
 use enzui_widgets::app_shell::{DesktopApplicationIdentity, ShellLayout, enz_window_settings};
 
 fn main() -> iced::Result {
-    enzui_core::crash_report::CrashReporter::for_app("video-app", env!("CARGO_PKG_VERSION"));
+    enzui_core::crash_report::CrashReporter::for_app("enzim-video", env!("CARGO_PKG_VERSION"));
     let opening: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     let instance = match desktop::connect(&opening) {
         Ok(None) => return Ok(()),

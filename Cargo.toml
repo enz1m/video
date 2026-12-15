@@ -1,6 +1,6 @@
 [package]
-name = "video-app"
-default-run = "video-app"
+name = "enzim-video"
+default-run = "enzim-video"
 version = "0.1.17"
 authors = ["enzUI contributors"]
 edition = "2024"
@@ -41,7 +41,7 @@ debug = 0
 incremental = false
 
 # Generic iced widget code is monomorphized into this crate and runs every frame.
-[profile.dev.package.video-app]
+[profile.dev.package.enzim-video]
 opt-level = 2
 
 [dependencies]

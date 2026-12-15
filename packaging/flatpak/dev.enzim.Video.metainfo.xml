@@ -17,7 +17,7 @@
   </description>
   <launchable type="desktop-id">dev.enzim.Video.desktop</launchable>
   <provides>
-    <binary>video-app</binary>
+    <binary>enzim-video</binary>
   </provides>
   <icon type="stock">dev.enzim.Video</icon>
   <categories>
