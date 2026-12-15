@@ -38,7 +38,7 @@ Run these commands on an x86-64 Linux desktop with Flatpak.
 
 ```sh
 flatpak remote-add --user --if-not-exists enzimos https://flatpak.enzim.dev/enzimos.flatpakrepo
-flatpak install --user enzimos io.github.enzui.Video
+flatpak install --user enzimos dev.enzim.Video
 ```
 
 If the launcher opens an older build, see [Flatpak troubleshooting](https://enzim.dev/docs/apps#install-with-flatpak).
@@ -83,7 +83,7 @@ uses an 8-bit RGB intermediate and assumes a 1000-nit HLG reference display.
 
 Use the titlebar file control, a native file drop, a command-line path or Linux
 “Open With”. Desktop file/URI launches forward to the running app. The
-[desktop entry](assets/io.github.enzui.Video.desktop) advertises the supported
+[desktop entry](assets/dev.enzim.Video.desktop) advertises the supported
 video types. Register the entry and SVG icon with your desktop environment to
 make Video appear in “Open With”; registration does not change default file
 associations. Folders queue recognized video
@@ -103,7 +103,7 @@ state for development. Tokens remain in Secret Service and are excluded from
 preferences and diagnostics. Missing or locked keyring access leaves sign-in
 session-only when possible.
 
-The shared enzUI theme and the `io.github.enzui.Video` override apply live to the
+The shared enzUI theme and the `dev.enzim.Video` override apply live to the
 player and sign-in window. The interface uses system/theme fonts.
 
 ## Development

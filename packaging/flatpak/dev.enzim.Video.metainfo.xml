@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <component type="desktop-application">
-  <id>io.github.enzui.Video</id>
+  <id>dev.enzim.Video</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Video</name>
@@ -15,11 +15,11 @@
       <li>Resume playback and keep account credentials in the desktop keyring.</li>
     </ul>
   </description>
-  <launchable type="desktop-id">io.github.enzui.Video.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Video.desktop</launchable>
   <provides>
     <binary>video-app</binary>
   </provides>
-  <icon type="stock">io.github.enzui.Video</icon>
+  <icon type="stock">dev.enzim.Video</icon>
   <categories>
     <category>AudioVideo</category>
     <category>Video</category>
@@ -40,6 +40,7 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.17" date="2026-12-15"><description><p>The app ID is now dev.enzim.Video.</p></description></release>
     <release version="0.1.16" date="2026-12-14"><description><p>Keep the frame selected when you release the timeline after a fast drag.</p></description></release>
     <release version="0.1.15" date="2026-12-14">
       <description><p>Save video frames without decoding their pixels again.</p></description>

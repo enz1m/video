@@ -1802,7 +1802,7 @@ pub(crate) fn decode_picture(
 }
 
 fn credential_key(service: &str, account: &str) -> enzui_services::credential_store::CredentialKey {
-    enzui_services::credential_store::CredentialKey::new("io.github.enzui.Video", service, account)
+    enzui_services::credential_store::CredentialKey::new("dev.enzim.Video", service, account)
 }
 fn plex_credential() -> enzui_services::credential_store::CredentialKey {
     credential_key("plex", "account-token")

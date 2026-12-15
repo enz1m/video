@@ -36,7 +36,7 @@ use enzui_widgets::video::LatestFramePresenter;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-pub(crate) const DESKTOP_APP_ID: &str = "io.github.enzui.Video";
+pub(crate) const DESKTOP_APP_ID: &str = "dev.enzim.Video";
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Osd {

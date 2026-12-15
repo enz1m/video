@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17
+
+- The app ID is now dev.enzim.Video.
+
 ## 0.1.16
 
 - Keep the frame selected when you release the timeline after a fast drag.
