@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.18
+
+- The app command is now enzim-video, and integration with the desktop uses the dev.enzim service names.
+
 ## 0.1.17
 
 - The app ID is now dev.enzim.Video.
