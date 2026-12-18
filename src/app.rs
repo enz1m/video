@@ -2,9 +2,12 @@
 
 mod chooser;
 mod dialogs;
+pub(crate) mod gpu;
 mod io;
+use gpu::Player as VideoService;
 mod menus;
 mod message;
+mod mpris;
 mod native_drop;
 pub(crate) mod queue_drop;
 pub(crate) use native_drop::{Delivery as NativeDelivery, Offer as FileOffer};
@@ -27,14 +30,14 @@ use crate::persistence::{self, Settings};
 use enzui_core::menu_model::{MenuModel, MenuState};
 use enzui_core::portal::inhibit::IdleInhibitor;
 use enzui_core::theme_file::integration::ThemeIntegration;
-use enzui_services::media::{VideoService, VideoServiceConfig, VideoStatus};
+use enzui_services::media::{VideoServiceConfig, VideoStatus};
 use enzui_widgets::file_chooser::ChooserSession;
 use enzui_widgets::toast_host::{ToastExpirySchedule, ToastHost};
 use enzui_widgets::video::LatestFramePresenter;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-pub(crate) const DESKTOP_APP_ID: &str = "io.github.enzui.Video";
+pub(crate) const DESKTOP_APP_ID: &str = "dev.enzim.Video";
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Osd {
@@ -77,6 +80,7 @@ pub(crate) enum QueueCommand {
 }
 
 pub(crate) struct App {
+    media: mpris::Controls,
     pub(crate) instance: crate::desktop::Instance,
     native_drop: native_drop::NativeDrop,
     pub(crate) plex: crate::plex::State,
@@ -86,6 +90,7 @@ pub(crate) struct App {
     pub(crate) status: VideoStatus,
     service_selection: Option<crate::plex::playback::Selection>,
     recovery: playback::Recovery,
+    pub(crate) picture: Option<gpu::Picture>,
     pub(crate) presenter: LatestFramePresenter,
     pub(crate) playlist: Playlist,
     pub(crate) queue_drag_owner: String,
@@ -113,6 +118,7 @@ pub(crate) struct App {
     surface_click: u64,
     position_anchor: Duration,
     position_received: Instant,
+    preview_seek: Option<enzui_services::media::video_service::SeekRequest>,
     pending_seek: Option<enzui_services::media::video_service::SeekRequest>,
     scrub_token: u64,
     // Bumped per load, so a late sibling-subtitle answer for an earlier
@@ -187,6 +193,7 @@ impl App {
         (
             app,
             iced::Task::batch([
+                mpris::connect(),
                 boot.map(|event| Message::Theme(Box::new(event))),
                 opened,
                 plex_boot,
@@ -224,6 +231,7 @@ impl App {
                 .clone_into(&mut settings.plex_client_id);
         }
         let mut app = Self {
+            media: mpris::Controls::default(),
             instance: crate::desktop::Instance::default(),
             native_drop: native_drop::NativeDrop::default(),
             plex: crate::plex::State::new(settings.plex_server.clone()),
@@ -233,6 +241,7 @@ impl App {
             status,
             service_selection: None,
             recovery: playback::Recovery::default(),
+            picture: None,
             presenter: LatestFramePresenter::new(),
             playlist,
             queue_drag_owner: format!(
@@ -262,6 +271,7 @@ impl App {
             surface_click: 0,
             position_anchor: Duration::ZERO,
             position_received: Instant::now(),
+            preview_seek: None,
             pending_seek: None,
             scrub_token: 0,
             load_token: 0,
@@ -399,6 +409,7 @@ impl App {
         };
         iced::Subscription::batch([
             self.instance.subscription(),
+            self.media.subscription(),
             enzui_core::system_status::memory_subscription().map(Message::MemoryPressure),
             enzui_core::system_sleep::subscription(DESKTOP_APP_ID).map(Message::Sleep),
             enzui_core::portal::session_monitor::subscription().map(Message::Session),

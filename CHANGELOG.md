@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.19
+
+- Screen readers can now see and read the app.
+- The app now uses the 26.08 Freedesktop runtime.
+
+## 0.1.18
+
+- The app command is now enzim-video, and integration with the desktop uses the dev.enzim service names.
+
+## 0.1.17
+
+- The app ID is now dev.enzim.Video.
+
+## 0.1.16
+
+- Keep the frame selected when you release the timeline after a fast drag.
+
+## 0.1.15
+
+- Save video frames without decoding their pixels again.
+
+## 0.1.14
+
+- The player and Plex now share a shorter titlebar fade.
+
 ## 0.1.5 — 2026-11-30
 
 - Translate the app into the supported desktop languages.

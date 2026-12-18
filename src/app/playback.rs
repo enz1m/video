@@ -34,6 +34,19 @@ fn after(delay: Duration, message: Message) -> Task<Message> {
 }
 
 impl App {
+    pub(super) fn video_thumbnail(&self) -> Option<crate::model::thumbnail::Thumbnail> {
+        if let Some(picture) = &self.picture {
+            picture.thumbnail.clone()
+        } else {
+            match (self.presenter.size(), self.presenter.pixels()) {
+                (Some((width, height)), Some(pixels)) => {
+                    crate::model::thumbnail::shrink(width, height, pixels)
+                }
+                _ => None,
+            }
+        }
+    }
+
     pub(crate) fn osd(&mut self, text: impl Into<String>) -> Task<Message> {
         self.osd_token = self.osd_token.wrapping_add(1);
         self.osd = Some(Osd {
@@ -64,9 +77,11 @@ impl App {
         self.recovery = Recovery::default();
         self.load_token = self.load_token.wrapping_add(1);
         let token = self.load_token;
+        self.picture = None;
         self.presenter.clear();
         self.scrub = None;
         self.scrub_dragging = false;
+        self.preview_seek = None;
         self.pending_seek = None;
         self.playing = None;
         if let Ok(video) = &mut self.video {
@@ -169,6 +184,11 @@ impl App {
         let Ok(video) = &mut self.video else {
             return stop;
         };
+        self.media.state.replace_source_at(
+            source.clone(),
+            enzui_services::media::Generation::from_raw(token),
+        );
+        self.media.stopped = false;
         video.load(source, options);
         self.status = video.status();
         self.playing = Some(entry);
@@ -189,8 +209,21 @@ impl App {
         };
         let outcomes = video.take_seek_outcomes();
         let update = video.poll();
-        // A decoded-frame wake needs no redraw until upload emits FrameReady.
-        let unseen = update.status.is_none() && outcomes.is_empty();
+        let incoming = video.take_picture();
+        let unseen = update.status.is_none() && outcomes.is_empty() && incoming.is_none();
+        if let Some(current) = &self.picture {
+            current.check();
+        }
+        let mut check = Task::none();
+        if update.frame.is_some() {
+            self.picture = None;
+        } else if let Some(picture) = incoming {
+            self.picture = Some(picture);
+            self.presenter.clear();
+            self.refresh_menus();
+            // A paused preroll may never produce another frame or status wake.
+            check = after(Duration::from_millis(1200), Message::VideoWake);
+        }
         let shown = update
             .frame
             .and_then(|frame| self.presenter.offer(frame))
@@ -200,6 +233,19 @@ impl App {
             None => Task::none(),
         };
         for outcome in outcomes {
+            if self.preview_seek == Some(outcome.request) {
+                self.preview_seek = None;
+                if self.scrub_dragging
+                    && self.status.seekable
+                    && let Some(at) = self.scrub
+                    && at != outcome.request.requested
+                    && let Ok(video) = &self.video
+                    && video.generation() == outcome.request.generation
+                {
+                    self.preview_seek = video.request_seek(at, SeekMode::Fast).ok();
+                }
+                continue;
+            }
             if self.pending_seek == Some(outcome.request) {
                 self.pending_seek = None;
                 use enzui_services::media::video_service::SeekRejection;
@@ -226,6 +272,9 @@ impl App {
                 if self.pending_seek.is_none() && !self.scrub_dragging {
                     if let Some(actual) = outcome.actual {
                         self.status.position = actual;
+                        if outcome.result.is_ok() {
+                            self.media.confirm_seek(actual);
+                        }
                     }
                     self.scrub = None;
                     self.position_anchor = self.status.position;
@@ -238,7 +287,7 @@ impl App {
         } else {
             Task::none()
         };
-        Task::batch([shown, changed, invalidation])
+        Task::batch([shown, changed, invalidation, check])
     }
 
     pub(super) fn status_changed(&mut self, status: VideoStatus) -> Task<Message> {
@@ -250,6 +299,7 @@ impl App {
             return Task::none();
         }
         if !status.seekable || status.error.is_some() {
+            self.preview_seek = None;
             self.scrub = None;
             self.scrub_dragging = false;
         }
@@ -424,12 +474,7 @@ impl App {
         if taken || !self.status.has_video {
             return;
         }
-        let thumb = match (self.presenter.size(), self.presenter.pixels()) {
-            (Some((width, height)), Some(pixels)) => {
-                crate::model::thumbnail::shrink(width, height, pixels)
-            }
-            _ => None,
-        };
+        let thumb = self.video_thumbnail();
         if let Some(thumb) = thumb {
             self.thumbnails.insert(
                 key.clone(),
@@ -506,7 +551,9 @@ impl App {
             return Task::none();
         }
         self.recovery.pending = false;
+        self.preview_seek = None;
         self.pending_seek = None;
+        self.picture = None;
         self.presenter.clear();
         self.load_with(token, None)
     }
@@ -521,6 +568,7 @@ impl App {
     }
 
     pub(crate) fn toggle_play(&mut self) -> Task<Message> {
+        self.media.stopped = false;
         self.plex.auto_next = false;
         if self.recovery.pending {
             self.recovery.pending = false;
@@ -550,6 +598,8 @@ impl App {
     }
 
     pub(crate) fn seek_to(&mut self, at: Duration) -> Task<Message> {
+        self.preview_seek = None;
+        self.media.stopped = false;
         self.scrub_token = self.scrub_token.wrapping_add(1);
         if !self.status.seekable || self.video.is_err() {
             self.scrub = None;
@@ -585,7 +635,13 @@ impl App {
         let at = self.status.duration.map_or(at, |end| at.min(end));
         self.scrub = Some(at);
         self.pending_seek = None;
-        video.seek(at, SeekMode::Fast);
+        if self.scrub_dragging {
+            if self.preview_seek.is_none() {
+                self.preview_seek = video.request_seek(at, SeekMode::Fast).ok();
+            }
+        } else {
+            video.seek(at, SeekMode::Fast);
+        }
         self.scrub_token = self.scrub_token.wrapping_add(1);
         if self.scrub_dragging {
             Task::none()

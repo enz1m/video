@@ -26,15 +26,29 @@ Film images and library artwork belong to their respective rights holders.
 ## Features
 
 - Local and network playback with seeking, volume, speed, audio and subtitle controls.
+- Desktop media controls with queue navigation, seeking and video thumbnails over MPRIS.
 - Queues, native drag and drop, recent media, resume positions and session persistence.
 - Plex, Jellyfin and Emby browsing, search, artwork, movie details and episode navigation.
 - Account/profile isolation, protected profiles and keyring-backed credentials.
 - System/theme fonts, light and dark themes, and partial French/Arabic translations.
 
+## Install with Flatpak
+
+Run these commands on an x86-64 Linux desktop with Flatpak.
+
+```sh
+flatpak remote-add --user --if-not-exists enzim https://flatpak.enzim.dev/enzim.flatpakrepo
+flatpak install --user enzim dev.enzim.Video
+```
+
+If the launcher opens an older build, see [Flatpak troubleshooting](https://enzim.dev/docs/apps#install-with-flatpak).
+
 ## Build and run
 
 Use Rust **1.99.1** and the native development libraries for GStreamer
-(base/video/audio/app), GLib/GIO, Wayland/XKB and Vulkan/EGL. A C/C++ compiler and pkg-config are required. The
+(base/video/audio/app/GL), GLib/GIO, Wayland/XKB, Vulkan, desktop OpenGL, EGL
+and GBM (with modifier allocation support). A C compiler and pkg-config are
+required. The
 minimum supported Rust version is **1.95**. Install GStreamer plugins for your
 media; base, good, bad, ugly and libav provide broad codec coverage.
 
@@ -51,11 +65,25 @@ The lockfile pins [enzUI](https://github.com/enz1m/enzui) and its foundation for
 Cargo fetches them from GitHub. Wayland is the default. Build with
 `--features x11` to enable X11.
 
+## Video output
+
+On Wayland, install the GStreamer GL plugin and the driver’s decoder plugin
+(va or nvcodec). The GL sink converts decoded surfaces to RGB, tone maps
+BT.2100 PQ and HLG for SDR, and blits into renderer-compatible DMA-BUFs.
+The renderer retains each surface until it finishes sampling. A first-frame
+thumbnail and explicit frame saves still read pixels back. Software decoding
+can feed the same GL sink when the codec has no hardware decoder.
+
+The standard RGBA sink remains available for software rendering, missing
+plugins and unsupported imports. Set `ENZUI_VIDEO_DISABLE_GL=1` to select
+it explicitly. This sink does not apply the GL tone mapper. The GL shader
+uses an 8-bit RGB intermediate and assumes a 1000-nit HLG reference display.
+
 ## Opening media
 
 Use the titlebar file control, a native file drop, a command-line path or Linux
 “Open With”. Desktop file/URI launches forward to the running app. The
-[desktop entry](assets/io.github.enzui.Video.desktop) advertises the supported
+[desktop entry](assets/dev.enzim.Video.desktop) advertises the supported
 video types. Register the entry and SVG icon with your desktop environment to
 make Video appear in “Open With”; registration does not change default file
 associations. Folders queue recognized video
@@ -75,7 +103,7 @@ state for development. Tokens remain in Secret Service and are excluded from
 preferences and diagnostics. Missing or locked keyring access leaves sign-in
 session-only when possible.
 
-The shared enzUI theme and the `io.github.enzui.Video` override apply live to the
+The shared enzUI theme and the `dev.enzim.Video` override apply live to the
 player and sign-in window. The interface uses system/theme fonts.
 
 ## Development

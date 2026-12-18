@@ -9,7 +9,13 @@ use iced::Task;
 impl App {
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
         enzui_core::crash_report::observe(&message);
+        let timeline_frame = matches!(message, Message::TimelineFrame);
         let task = self.route(message);
+        let media = if timeline_frame {
+            Task::none()
+        } else {
+            self.publish_media()
+        };
         if !self.queue_available() {
             self.show_playlist = false;
             self.queue_context.close();
@@ -30,7 +36,7 @@ impl App {
         let _ = self
             .toasts
             .sync_expiry(&mut self.toast_schedule, std::time::Instant::now());
-        task
+        Task::batch([task, media])
     }
 
     pub(crate) fn toast(&mut self, text: impl Into<String>) {
@@ -54,6 +60,7 @@ impl App {
                 task
             }
             Message::VideoWake => self.video_wake(),
+            Message::Media(event) => self.media_event(event),
             Message::TimelineFrame => Task::none(),
             Message::RetryMedia(token) => self.retry_media(token),
             Message::FrameReady(ready) => {
@@ -479,7 +486,17 @@ impl App {
                 let save = self.save_settings();
                 Task::batch([save, self.finish_close_if_saved()])
             }
-            Message::Flushed(window) => iced::window::close(window),
+            Message::Flushed(window) => {
+                // Finish native GL teardown before the process unloads EGL.
+                self.picture = None;
+                match std::mem::replace(&mut self.video, Err(String::new())) {
+                    Ok(player) => {
+                        Task::perform(super::io::disk(move || player.shutdown()), move |()| window)
+                            .then(iced::window::close)
+                    }
+                    Err(_) => iced::window::close(window),
+                }
+            }
         }
     }
 
@@ -541,9 +558,26 @@ impl App {
     }
 
     fn save_frame(&mut self) -> Task<Message> {
-        let (Some((width, height)), Some(pixels)) =
-            (self.presenter.size(), self.presenter.pixels())
-        else {
+        let (width, height, texture, rgba) = if let Some(picture) = &self.picture {
+            let Some(sample) = picture.snapshot() else {
+                return Task::none();
+            };
+            let Some(info) = sample
+                .caps()
+                .and_then(|caps| gstreamer_video::VideoInfo::from_caps(caps).ok())
+            else {
+                return Task::none();
+            };
+            (info.width(), info.height(), Some(sample), None)
+        } else if let Some(iced::widget::image::Handle::Rgba {
+            width,
+            height,
+            pixels,
+            ..
+        }) = self.presenter.handle()
+        {
+            (*width, *height, None, Some(pixels.clone()))
+        } else {
             return Task::none();
         };
         let Some(dir) = crate::persistence::pictures_dir() else {
@@ -552,13 +586,17 @@ impl App {
             ));
             return Task::none();
         };
-        let pixels = pixels.to_vec();
+
         let at = crate::model::time::clock_ascii(self.status.position, false).replace(':', "-");
         let title = self.current_title().unwrap_or_else(|| "Video".to_owned());
         let stem = format!("{} {at}", crate::view::file_stem(&title));
         crate::l10n::perform(
             super::io::disk(move || {
-                crate::persistence::save_frame(&dir, &stem, width, height, &pixels)
+                let readback = texture.as_ref().and_then(super::gpu::pixels);
+                let pixels = rgba.as_deref().or(readback.as_deref()).ok_or_else(|| {
+                    std::io::Error::from(std::io::ErrorKind::InvalidData).to_string()
+                })?;
+                crate::persistence::save_frame(&dir, &stem, width, height, pixels)
                     .map_err(|error| error.to_string())
             }),
             Message::FrameSaved,

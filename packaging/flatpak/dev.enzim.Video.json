@@ -1,18 +1,20 @@
 {
-  "app-id": "io.github.enzui.Video",
+  "app-id": "dev.enzim.Video",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
-  "runtime-version": "25.08",
+  "runtime-version": "26.08",
   "sdk": "org.freedesktop.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable"
   ],
-  "command": "video-app",
+  "command": "enzim-video",
   "finish-args": [
     "--socket=wayland",
+    "--talk-name=org.a11y.Bus",
     "--device=dri",
     "--share=network",
     "--socket=pulseaudio",
+    "--own-name=org.mpris.MediaPlayer2.Video",
     "--talk-name=org.freedesktop.secrets",
     "--filesystem=xdg-videos:ro"
   ],
@@ -24,14 +26,14 @@
       "name": "video",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin video-app",
-        "install -Dm755 target/release/video-app /app/bin/video-app",
-        "install -Dm644 assets/io.github.enzui.Video.desktop /app/share/applications/io.github.enzui.Video.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Video.metainfo.xml /app/share/metainfo/io.github.enzui.Video.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Video.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Video.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Video/LICENSE",
-        "install -Dm644 vendor/gst-curl/LICENSE-MIT /app/share/licenses/io.github.enzui.Video/gst-curl/LICENSE-MIT",
-        "install -Dm644 vendor/gst-curl/UPSTREAM.json /app/share/licenses/io.github.enzui.Video/gst-curl/UPSTREAM.json"
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-video",
+        "install -Dm755 target/release/enzim-video /app/bin/enzim-video",
+        "install -Dm644 assets/dev.enzim.Video.desktop /app/share/applications/dev.enzim.Video.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Video.metainfo.xml /app/share/metainfo/dev.enzim.Video.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Video.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Video.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Video/LICENSE",
+        "install -Dm644 vendor/gst-curl/LICENSE-MIT /app/share/licenses/dev.enzim.Video/gst-curl/LICENSE-MIT",
+        "install -Dm644 vendor/gst-curl/UPSTREAM.json /app/share/licenses/dev.enzim.Video/gst-curl/UPSTREAM.json"
       ],
       "sources": [
         {
@@ -42,8 +44,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/video/releases/download/v0.1.7/video-cargo-vendor-0.1.7.tar.xz",
-          "sha256": "b04624bed034264b37e693b84e4ad57e72bec11be6b4e33c855fc9996e47dbcf",
+          "url": "https://github.com/enz1m/video/releases/download/v0.1.18/video-cargo-vendor-0.1.18.tar.xz",
+          "sha256": "bbc58f72b642850a1649aa17011c13c8beb0ca635c5d174924a0c627b32c833f",
           "strip-components": 1
         },
         {

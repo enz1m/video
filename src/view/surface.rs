@@ -280,6 +280,12 @@ pub(crate) fn picture(app: &App) -> Element<'_, Message> {
             enzui_core::localization::text("video-this-video-can-t-be-played-3418ea"),
             Some(error.message.clone()),
         )
+    } else if let Some(picture) = &app.picture {
+        enzui_external_image::enz_external_image_source(&picture.source)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .content_fit(iced::ContentFit::Contain)
+            .into()
     } else if let Some(handle) = app.presenter.handle() {
         enz_image_handle(handle.clone())
             .fit(EnzImageFit::Contain)
