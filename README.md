@@ -4,6 +4,8 @@ A native video player and media-server client built with
 [enzUI](https://github.com/enz1m/enzui). Watch local videos and network streams,
 or browse Plex, Jellyfin and Emby libraries.
 
+[Video on enzim.dev](https://enzim.dev/apps/video)
+
 <p align="center">
   <a href="docs/screenshots/dark-knight.png"><img src="docs/screenshots/dark-knight.png" width="780" alt="The Dark Knight movie details in dark mode, with backdrop, poster, and related titles"></a>
   <br><sub>The Dark Knight · Plex movie details in dark mode</sub>
