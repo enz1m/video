@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.20
+
+- Fix washed-out colors and grey letterbox bars on limited-range videos whose container omits the color range.
+- Detect HDR10 PQ tone mapping from mastering metadata when the container omits the transfer tag.
+
 ## 0.1.19
 
 - Screen readers can now see and read the app.
