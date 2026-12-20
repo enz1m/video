@@ -288,5 +288,8 @@ fn actions(app: &App) -> Vec<ActionItem<'_, Message>> {
             Some(Command::Shortcuts),
         ),
     ]);
+    actions.push(crate::about::INFO.action(Message::AppAbout(
+        enzui_widgets::about_dialog::AboutAction::Show,
+    )));
     actions
 }

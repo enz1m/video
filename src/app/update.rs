@@ -245,6 +245,10 @@ impl App {
                 };
                 Task::batch([task, focus])
             }
+            Message::AppAbout(event) => {
+                self.titlebar_menu = false;
+                return event.update(&mut self.about_open);
+            }
             Message::ToggleTitlebarMenu => {
                 self.titlebar_menu = !self.titlebar_menu;
                 self.activity()

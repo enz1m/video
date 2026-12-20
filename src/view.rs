@@ -29,6 +29,9 @@ pub(crate) mod osd {
 }
 
 pub(crate) fn root(app: &App) -> Element<'_, Message> {
+    crate::about::INFO.host(app.about_open, main_view(app), Message::AppAbout)
+}
+fn main_view(app: &App) -> Element<'_, Message> {
     let theme = app.themes.theme();
     let visible = app.chrome_visible();
     let shell_tokens = enzui_widgets::app_shell::ShellTokens::from_theme(theme)

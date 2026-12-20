@@ -20,6 +20,7 @@ pub(crate) enum Pick {
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    AppAbout(enzui_widgets::about_dialog::AboutAction),
     Plex(crate::plex::Event),
     Theme(Box<ThemeEvent>),
     VideoWake,
@@ -166,6 +167,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::TitlebarMenu { .. } => "TitlebarMenu",
             Self::QueueContext(..) => "QueueContext",
             Self::QueueMenu(_) => "QueueMenu",
+            Self::AppAbout(_) => "AppAbout",
             Self::ToggleTitlebarMenu => "ToggleTitlebarMenu",
             Self::AccountMenu { .. } => "AccountMenu",
             Self::SourceMenu { .. } => "SourceMenu",

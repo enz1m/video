@@ -2,6 +2,7 @@
 
 #![deny(unconditional_recursion)]
 
+mod about;
 mod app;
 mod desktop;
 mod jellyfin;

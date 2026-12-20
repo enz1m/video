@@ -105,6 +105,7 @@ pub(crate) struct App {
     thumbed: Option<String>,
     pub(crate) chrome_hidden: bool,
     pub(crate) over_controls: bool,
+    pub(crate) about_open: bool,
     pub(crate) titlebar_menu: bool,
     pub(crate) fullscreen: bool,
     pub(crate) window_size: iced::Size,
@@ -260,6 +261,7 @@ impl App {
             thumbed: None,
             chrome_hidden: false,
             over_controls: false,
+            about_open: false,
             titlebar_menu: false,
             fullscreen: false,
             window_size: iced::Size::new(1100.0, 680.0),
@@ -389,6 +391,7 @@ impl App {
             || !self.status.is_playing()
             || self.menus.any_open()
             || self.titlebar_menu
+            || self.about_open
             || self.scrub_dragging
             || self.queue_context.is_open()
             || !self.dialogs.is_empty()
@@ -416,7 +419,11 @@ impl App {
                 .subscription()
                 .map(|event| Message::Theme(Box::new(event))),
             iced::window::close_requests().map(Message::CloseRequested),
-            crate::keys::subscription(),
+            if self.about_open {
+                iced::Subscription::none()
+            } else {
+                crate::keys::subscription()
+            },
             window_events(),
             self.chooser.subscription().map(|_| Message::ChooserWake),
             video,
