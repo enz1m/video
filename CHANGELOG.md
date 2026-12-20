@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.22
+
+- Choose About Video from the menu to see the app version, licence, website and source code.
+
 ## 0.1.21
 
 - This update includes enzUI support for clearing search fields and more even borders around full-width content.
