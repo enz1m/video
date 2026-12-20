@@ -32,7 +32,10 @@ fn generate_embedded_locales() {
             }
             let stem = path.file_stem()?.to_str()?.to_owned();
             if !is_valid_bcp47(&stem) {
-                println!("cargo:warning=ignoring non-BCP-47 locale filename: {}", path.display());
+                println!(
+                    "cargo:warning=ignoring non-BCP-47 locale filename: {}",
+                    path.display()
+                );
                 return None;
             }
             if !seen.insert(stem.to_ascii_lowercase()) {
