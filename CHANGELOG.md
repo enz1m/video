@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21
+
+- This update includes enzUI support for clearing search fields and more even borders around full-width content.
+
 ## 0.1.20
 
 - Fix washed-out colors and grey letterbox bars on limited-range videos whose container omits the color range.
