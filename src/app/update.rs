@@ -533,6 +533,9 @@ impl App {
                     video.set_subtitle_file(None);
                 }
                 video.select_subtitle(Some(index));
+                if !self.status.position.is_zero() {
+                    video.seek(self.status.position, enzui_services::media::SeekMode::Accurate);
+                }
                 self.note_player_tracks(None, Some(Some(index)));
                 self.plex_save_streams(None, Some(Some(index)))
             }

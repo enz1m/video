@@ -49,6 +49,8 @@ fn main_view(app: &App) -> Element<'_, Message> {
             } else {
                 ShellLayout::FloatingTitlebar
             }
+        } else if !visible {
+            ShellLayout::FloatingTitlebar
         } else {
             ShellLayout::FloatingTitlebarSidebar
         })
@@ -85,7 +87,8 @@ fn main_view(app: &App) -> Element<'_, Message> {
         shell = shell.sidebar_toggle_side_inset(chrome_inset + (chrome_height - icon) / 2.0);
     }
     shell = shell.titlebar_background_with_geometry(move |geometry| {
-        if geometry.sidebar != enzui_widgets::nav_split::SidebarPresentation::Hidden
+        if !visible
+            || geometry.sidebar != enzui_widgets::nav_split::SidebarPresentation::Hidden
             || !geometry.shows_toggle
         {
             return iced::widget::Space::new().into();

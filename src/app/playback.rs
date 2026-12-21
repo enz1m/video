@@ -828,6 +828,9 @@ impl App {
         match next {
             Some(track) => {
                 video.select_subtitle(Some(track.index));
+                if !self.status.position.is_zero() {
+                    video.seek(self.status.position, enzui_services::media::SeekMode::Accurate);
+                }
                 let save = self.plex_save_streams(None, Some(Some(track.index)));
                 let label = crate::l10n::track(track);
                 let osd = self
