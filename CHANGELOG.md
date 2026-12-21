@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.23 — 2026-12-22
+
+- Subtitles appear as soon as you turn them on.
+- The controls at the top hide while a video plays.
+- Recently watched no longer lists the same video twice or shows internal file paths.
+
 ## 0.1.22
 
 - Choose About Video from the menu to see the app version, licence, website and source code.

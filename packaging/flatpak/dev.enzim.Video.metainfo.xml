@@ -40,6 +40,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.23" date="2026-12-22">
+      <description><p>Subtitles appear as soon as you turn them on. The controls at the top hide while a video plays. Recently watched no longer lists the same video twice or shows internal file paths.</p></description>
+    </release>
     <release version="0.1.22" date="2026-12-20"><description><p>Choose About Video from the menu to see the app version, licence, website and source code.</p></description></release>
     <release version="0.1.21" date="2026-12-20"><description><p>This update includes enzUI support for clearing search fields and more even borders around full-width content.</p></description></release>
     <release version="0.1.20" date="2026-12-19"><description><p>Fix washed-out colors and grey letterbox bars on limited-range videos whose container omits the color range, and detect HDR10 PQ tone mapping from mastering metadata.</p></description></release>
