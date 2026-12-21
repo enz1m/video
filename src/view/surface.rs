@@ -174,25 +174,24 @@ fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> Element<'a, M
                 .into()
             }
         };
-    let place = match &item.entry {
-        Entry::File(path) => path
-            .parent()
-            .map_or_else(String::new, |dir| dir.display().to_string()),
-        Entry::Url(url) => url.clone(),
-    };
+    let place = history::display_location(&item.entry);
     let mut lines = column![
         enz_text(item.title.clone())
             .size(TextSize::Headline)
             .single_line_elided()
             .into_element(),
-        enz_text(place)
-            .size(TextSize::Footnote)
-            .tone(TextTone::Muted)
-            .single_line_elided()
-            .into_element(),
     ]
     .spacing(2)
     .width(Length::Fill);
+    if !place.is_empty() {
+        lines = lines.push(
+            enz_text(place)
+                .size(TextSize::Footnote)
+                .tone(TextTone::Muted)
+                .single_line_elided()
+                .into_element(),
+        );
+    }
     if let Some(progress) = item.progress().filter(|_| item.position_ms > 0) {
         lines = lines.push(
             container(
