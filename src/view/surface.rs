@@ -258,7 +258,10 @@ fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> Element<'a, M
             "video-forget-{}",
             history::thumbnail_key(&item.entry)
         )))
-        .label(enzui_core::localized!("video-remove-from-the-list-aced07", "value0" => item.title))
+        .aria_label(
+            enzui_core::localized!("video-remove-from-the-list-aced07", "value0" => item.title),
+        )
+        .tooltip("")
         .into_element();
     enz_list_row_surface(content, Message::OpenRecent(index))
         .content_height(true)

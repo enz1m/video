@@ -728,9 +728,10 @@ fn home<'a>(
                         "navigation.back",
                         Message::Plex(Event::ShelfPage(preview.library, false)),
                     )
-                    .label(
+                    .aria_label(
                         enzui_core::localized!("video-previous-3c699e", "value0" => library.title),
                     )
+                    .tooltip("")
                     .enabled(page > 0)
                     .into_element(),
                 )
@@ -739,7 +740,10 @@ fn home<'a>(
                         "navigation.forward",
                         Message::Plex(Event::ShelfPage(preview.library, true)),
                     )
-                    .label(enzui_core::localized!("video-next-6a93bd", "value0" => library.title))
+                    .aria_label(
+                        enzui_core::localized!("video-next-6a93bd", "value0" => library.title),
+                    )
+                    .tooltip("")
                     .enabled(page + 1 < pages)
                     .into_element(),
                 );
@@ -803,9 +807,9 @@ fn activity_shelf<'a>(app: &'a App, shelf: &'a crate::plex::ActivityShelf) -> El
             let visible_page = shelf.visible_page.min(last);
             if last > 0 {
                 header = header.push(enz_toolbar_icon("navigation.back", Message::Plex(Event::ActivityPage(section, false)))
-                    .label(enzui_core::localized!("video-previous-3c699e", "value0" => section.label())).enabled(visible_page > 0).into_element())
+                    .aria_label(enzui_core::localized!("video-previous-3c699e", "value0" => section.label())).tooltip("").enabled(visible_page > 0).into_element())
                     .push(enz_toolbar_icon("navigation.forward", Message::Plex(Event::ActivityPage(section, true)))
-                    .label(enzui_core::localized!("video-next-6a93bd", "value0" => section.label())).enabled(visible_page < last).into_element());
+                    .aria_label(enzui_core::localized!("video-next-6a93bd", "value0" => section.label())).tooltip("").enabled(visible_page < last).into_element());
             }
             let height = card_width(app, columns) * 1.5;
             let mut cards: Vec<_> = page.items.iter().enumerate().skip(visible_page * columns).take(columns)
@@ -1217,6 +1221,7 @@ fn detail<'a>(
                         .aria_label(
                             enzui_core::localized!("video-play-5cd3b2", "value0" => item.title),
                         )
+                        .tooltip("")
                         .into_element(),
                 )
                 .style(MaterialStyle::Frosted)

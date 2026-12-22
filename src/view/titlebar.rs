@@ -72,7 +72,8 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
     if let Some((event, label)) = navigation {
         let back = enz_toolbar_icon("navigation.back", Message::Plex(event))
             .id(iced::advanced::widget::Id::new("video-titlebar-navigation"))
-            .label(label)
+            .aria_label(label)
+            .tooltip("")
             .into_element();
         let navigation = if let Some(library) = library {
             row![

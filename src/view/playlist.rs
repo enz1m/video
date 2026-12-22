@@ -29,7 +29,8 @@ pub(crate) fn panel(app: &App) -> Element<'_, Message> {
             let target = entry.clone();
             let remove = enz_toolbar_icon("x", Message::RemoveFromQueue(index))
                 .id(iced::advanced::widget::Id::from(format!("video-queue-remove-{}", crate::model::history::thumbnail_key(entry))))
-                .label(enzui_core::localized!("video-remove-name-from-the-queue-8f56ba", "name" => name))
+                .aria_label(enzui_core::localized!("video-remove-name-from-the-queue-8f56ba", "name" => name))
+                .tooltip("")
                 .into_element();
             let open = enz_sidebar_row(name, Message::PlayIndex(index))
                 .id(row_id)
@@ -72,7 +73,8 @@ pub(crate) fn panel(app: &App) -> Element<'_, Message> {
                 iced::widget::Space::new().width(Length::Fill),
                 enz_toolbar_icon("x", Message::TogglePlaylist)
                     .id(iced::advanced::widget::Id::new("video-queue-close"))
-                    .label(enzui_core::localization::text("video-close-queue-5433ac"))
+                    .aria_label(enzui_core::localization::text("video-close-queue-5433ac"))
+                    .tooltip("")
                     .into_element()
             ]
             .mirrored(crate::l10n::rtl())
