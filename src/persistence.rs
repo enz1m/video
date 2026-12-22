@@ -174,7 +174,7 @@ pub(crate) fn videos_in(dir: &Path) -> Vec<PathBuf> {
     videos
 }
 
-pub(crate) fn pictures_dir() -> Option<PathBuf> {
+fn pictures_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("XDG_PICTURES_DIR").filter(|dir| !dir.is_empty()) {
         return Some(PathBuf::from(dir));
     }
@@ -194,6 +194,20 @@ pub(crate) fn pictures_dir() -> Option<PathBuf> {
         })
         .map(PathBuf::from);
     Some(named.unwrap_or_else(|| home.join("Pictures")))
+}
+
+/// Where saved frames go: the folder that the desktop's screenshots use.
+pub(crate) fn frames_dir() -> Option<PathBuf> {
+    let dir = pictures_dir()?.join("Screenshots");
+    let confined = enzui_core::portal::sandbox::SandboxEvidence::from_host().flatpak_info;
+    (!confined || is_shared(&dir)).then_some(dir)
+}
+
+/// Whether a folder in the Flatpak sandbox is a real one. Any other folder is
+/// on the sandbox's own tmpfs and goes when the app closes.
+fn is_shared(dir: &Path) -> bool {
+    const TMPFS_MAGIC: i64 = 0x0102_1994;
+    rustix::fs::statfs(dir).is_ok_and(|stat| stat.f_type != TMPFS_MAGIC)
 }
 
 // Save an RGBA frame as a PNG, checking for an unused name before atomic publication.

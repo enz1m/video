@@ -16,7 +16,8 @@
     "--socket=pulseaudio",
     "--own-name=org.mpris.MediaPlayer2.Video",
     "--talk-name=org.freedesktop.secrets",
-    "--filesystem=xdg-videos:ro"
+    "--filesystem=xdg-videos:ro",
+    "--filesystem=xdg-pictures/Screenshots:create"
   ],
   "build-options": {
     "append-path": "/usr/lib/sdk/rust-stable/bin"

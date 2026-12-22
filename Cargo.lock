@@ -5233,6 +5233,7 @@ dependencies = [
  "pkg-config",
  "quick-xml 0.38.4",
  "reqwest",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",

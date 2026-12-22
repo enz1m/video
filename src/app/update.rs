@@ -450,7 +450,7 @@ impl App {
                             .map(|name| name.to_string_lossy().into_owned())
                             .unwrap_or_default();
                         self.toast(
-                            enzui_core::localized!("video-saved-name-to-pictures-4a83af", "name" => name),
+                            enzui_core::localized!("video-saved-name-to-screenshots", "name" => name),
                         );
                     }
                     Err(error) => self.toast_error(
@@ -599,7 +599,7 @@ impl App {
         } else {
             return Task::none();
         };
-        let Some(dir) = crate::persistence::pictures_dir() else {
+        let Some(dir) = crate::persistence::frames_dir() else {
             self.toast_error(enzui_core::localization::text(
                 "video-there-is-no-pictures-folder-to-save-to-ef62ed",
             ));
