@@ -66,7 +66,9 @@ impl History {
             position
         };
         let duration_ms = duration.map(millis);
-        self.items.retain(|item| !entries_match_for_dedup(&item.entry, item.duration_ms, entry, duration_ms));
+        self.items.retain(|item| {
+            !entries_match_for_dedup(&item.entry, item.duration_ms, entry, duration_ms)
+        });
         self.items.insert(
             0,
             Recent {
@@ -137,7 +139,6 @@ fn millis(duration: Duration) -> u64 {
     u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
 }
 
-
 /// Whether `path` lies inside a Flatpak document-portal mount
 /// (`/run/flatpak/doc/<id>/...` or `/run/user/<uid>/doc/<id>/...`).
 pub(crate) fn is_document_portal_path(path: &std::path::Path) -> bool {
@@ -171,7 +172,10 @@ fn portal_relative_parent(path: &std::path::Path) -> Option<String> {
             _ => None,
         })
         .collect();
-    let skip = if parts.first().is_some_and(|p| p.as_encoded_bytes() == b"run") {
+    let skip = if parts
+        .first()
+        .is_some_and(|p| p.as_encoded_bytes() == b"run")
+    {
         match parts.get(1).map(|p| p.as_encoded_bytes()) {
             Some(b"flatpak") if parts.get(2).is_some_and(|p| p.as_encoded_bytes() == b"doc") => 4,
             Some(b"user") if parts.get(3).is_some_and(|p| p.as_encoded_bytes() == b"doc") => 5,
@@ -250,7 +254,9 @@ mod portal_history_tests {
         let portal = Entry::File(PathBuf::from(
             "/run/flatpak/doc/IQiUbSaa9A7nbQok8k2pmQ/demo_with_subs.mkv",
         ));
-        let host = Entry::File(PathBuf::from("/home/user/Videos/Samples/demo_with_subs.mkv"));
+        let host = Entry::File(PathBuf::from(
+            "/home/user/Videos/Samples/demo_with_subs.mkv",
+        ));
         assert_eq!(display_location(&portal), "");
         assert_eq!(
             display_location(&Entry::File(PathBuf::from(
@@ -260,8 +266,24 @@ mod portal_history_tests {
         );
 
         let mut history = History::default();
-        history.record(&host, "demo_with_subs.mkv", Duration::from_secs(15), Some(Duration::from_secs(60)), 100);
-        history.record(&portal, "demo_with_subs.mkv", Duration::from_secs(20), Some(Duration::from_secs(60)), 200);
-        assert_eq!(history.items().len(), 1, "portal and host opens of the same file must deduplicate");
+        history.record(
+            &host,
+            "demo_with_subs.mkv",
+            Duration::from_secs(15),
+            Some(Duration::from_secs(60)),
+            100,
+        );
+        history.record(
+            &portal,
+            "demo_with_subs.mkv",
+            Duration::from_secs(20),
+            Some(Duration::from_secs(60)),
+            200,
+        );
+        assert_eq!(
+            history.items().len(),
+            1,
+            "portal and host opens of the same file must deduplicate"
+        );
     }
 }
