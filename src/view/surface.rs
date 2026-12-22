@@ -299,6 +299,7 @@ pub(crate) fn picture(app: &App) -> Element<'_, Message> {
                 enz_spinner().into_element(),
                 enz_text(enzui_core::localized!("video-opening-title-75b6e3", "title" => title))
                     .color(osd::MUTED)
+                    .align(enzui_widgets::text::TextAlign::Center)
                     .into_element(),
             ]
             .spacing(12)
@@ -356,6 +357,7 @@ fn dark_notice<'a>(
         enz_text(title.into())
             .size(TextSize::Title2)
             .color(osd::TEXT)
+            .align(enzui_widgets::text::TextAlign::Center)
             .into_element(),
     ]
     .spacing(12)
