@@ -37,7 +37,7 @@ fn main_view(app: &App) -> Element<'_, Message> {
     let shell_tokens = enzui_widgets::app_shell::ShellTokens::from_theme(theme)
         .edge_inset(0.0)
         .sidebar_width(playlist::WIDTH);
-    let chrome_height = titlebar::CHROME_HEIGHT;
+    let chrome_height = titlebar::chrome_height();
     let chrome_inset = enzui_widgets::window_controls::trailing_inset_for_square_corner(
         shell_tokens.titlebar_height,
         chrome_height,
