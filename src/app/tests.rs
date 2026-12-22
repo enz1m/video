@@ -320,3 +320,24 @@ fn desktop_artwork_expires_with_its_track() {
     send(app, Message::Media(mpris::Event::Wake));
     assert!(!path.exists());
 }
+
+#[test]
+fn clearing_the_watched_list_asks_first() {
+    let mut fixture = fixture("clear-recent", false);
+    let app = &mut fixture.app;
+    app.settings.history.record(
+        &Entry::File(CLIP.into()),
+        "clip.mkv",
+        Duration::from_secs(30),
+        Some(Duration::from_secs(120)),
+        1,
+    );
+    send(app, Message::AskClearRecent);
+    send(app, Message::CloseDialog);
+    assert_eq!(app.settings.history.items().len(), 1);
+    send(app, Message::AskClearRecent);
+    assert!(app.dialogs.is_open(&Dialog::ClearRecent));
+    send(app, Message::ClearRecent);
+    assert!(app.settings.history.items().is_empty());
+    assert!(!app.dialogs.is_open(&Dialog::ClearRecent));
+}

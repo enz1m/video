@@ -131,6 +131,7 @@ pub(crate) struct App {
     drop_buffer: std::collections::BTreeMap<usize, (Vec<Entry>, Option<PathBuf>)>,
     pub(crate) menus: Menus,
     pub(crate) dialogs: enzui_widgets::modal_host::DialogStack<Dialog>,
+    pub(crate) confirmation: enzui_core::confirm::ConfirmState,
     pub(crate) url_presenter: Option<enzui_widgets::form_dialog::FormPresenter>,
     pub(crate) show_playlist: bool,
     pub(crate) queue_navigation: enzui_widgets::nav_split::NavSplitState,
@@ -291,6 +292,7 @@ impl App {
                 quality: (MenuModel::new(Vec::new()), MenuState::closed()),
             },
             dialogs: enzui_widgets::modal_host::DialogStack::new(),
+            confirmation: enzui_core::confirm::ConfirmState::new(None),
             url_presenter: None,
             show_playlist: false,
             queue_navigation: enzui_widgets::nav_split::NavSplitState {

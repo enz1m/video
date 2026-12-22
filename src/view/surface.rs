@@ -89,7 +89,7 @@ pub(crate) fn start_page<'a>(
                 Space::new().width(Length::Fill),
                 enz_button(
                     enzui_core::localization::text("video-clear-list-a2a6ef"),
-                    Message::ClearRecent
+                    Message::AskClearRecent
                 )
                 .id(iced::advanced::widget::Id::new("video-clear-list-a2a6ef"))
                 .kind(ButtonKind::Quiet)

@@ -3,6 +3,8 @@
 use crate::app::{App, Dialog, Message};
 use crate::keys;
 use crate::model::time::{clock, rate_label};
+use enzui_core::modal::DismissCause;
+use enzui_widgets::confirm_dialog::{ConfirmDialogEvent, enz_confirm_dialog};
 use enzui_widgets::form_dialog::{FormPresenter, enz_form_dialog};
 use enzui_widgets::modal_host::enz_modal_host;
 use enzui_widgets::modal_surface::enz_modal_surface;
@@ -41,6 +43,7 @@ pub(crate) fn over<'a>(app: &'a App, shell: Element<'a, Message>) -> Element<'a,
                 enzui_core::localization::text("video-keyboard-shortcuts-e9bef0"),
                 enz_shortcut_list(shortcut_entries()).into_element(),
             ),
+            Dialog::ClearRecent => clear_recent(app),
         },
         Message::DialogEvent,
         |key, host| {
@@ -48,6 +51,7 @@ pub(crate) fn over<'a>(app: &'a App, shell: Element<'a, Message>) -> Element<'a,
                 Dialog::OpenUrl => "video-open-network-stream-99aeb3",
                 Dialog::Info => "video-media-information-c01b2b",
                 Dialog::Shortcuts => "video-keyboard-shortcuts-e9bef0",
+                Dialog::ClearRecent => "video-clear-recent-title",
             });
             let host = host.label(label);
             if app.window_size.width < 500.0 {
@@ -71,6 +75,23 @@ fn url_dialog(presenter: &FormPresenter) -> Element<'_, Message> {
     ))
     .submit_label(enzui_core::localization::text("video-play-436e61"))
     .cancel_label(enzui_core::localization::text("video-cancel-19766e"))
+    .into_surface()
+}
+
+fn clear_recent(app: &App) -> Element<'_, Message> {
+    enz_confirm_dialog(
+        enzui_core::localization::text("video-clear-recent-title"),
+        enzui_core::localization::text("video-clear-recent-body"),
+        &app.confirmation,
+        |event| match event {
+            ConfirmDialogEvent::Resolved(DismissCause::DefaultAction) => Message::ClearRecent,
+            _ => Message::CloseDialog,
+        },
+    )
+    .confirm_label(enzui_core::localization::text("video-clear-list-a2a6ef"))
+    .cancel_label(enzui_core::localization::text("video-cancel-19766e"))
+    .destructive(true)
+    .id_prefix("video-clear-recent")
     .into_surface()
 }
 

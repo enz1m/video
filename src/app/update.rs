@@ -30,7 +30,12 @@ impl App {
         } else {
             enzui_widgets::modal_host::modal_dismiss_policy()
         };
-        for key in [Dialog::OpenUrl, Dialog::Info, Dialog::Shortcuts] {
+        for key in [
+            Dialog::OpenUrl,
+            Dialog::Info,
+            Dialog::Shortcuts,
+            Dialog::ClearRecent,
+        ] {
             let _ = self.dialogs.set_policy(&key, policy);
         }
         let _ = self
@@ -323,11 +328,16 @@ impl App {
             }
             Message::OpenRecent(index) => self.open_recent(index),
             Message::ForgetRecent(index) => self.forget_recent(index),
+            Message::AskClearRecent => self.dialogs.open(
+                Dialog::ClearRecent,
+                Some(iced::advanced::widget::Id::new("video-clear-list-a2a6ef")),
+            ),
             Message::ClearRecent => {
+                let close = self.close_dialog();
                 self.settings.history.clear_local();
                 let keep = self.settings.history.thumbnail_keys();
                 self.thumbnails.retain(|key, _| keep.contains(key));
-                self.save_settings()
+                Task::batch([close, self.save_settings()])
             }
             Message::Dropped(paths) => self.dropped(paths),
             Message::Launched(opening) => self.open_arguments(opening),
@@ -534,7 +544,10 @@ impl App {
                 }
                 video.select_subtitle(Some(index));
                 if !self.status.position.is_zero() {
-                    video.seek(self.status.position, enzui_services::media::SeekMode::Accurate);
+                    video.seek(
+                        self.status.position,
+                        enzui_services::media::SeekMode::Accurate,
+                    );
                 }
                 self.note_player_tracks(None, Some(Some(index)));
                 self.plex_save_streams(None, Some(Some(index)))
