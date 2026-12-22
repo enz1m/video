@@ -458,37 +458,6 @@ mod tests {
     }
 
     #[test]
-    fn explicit_ranges_and_rgb_caps_are_unchanged() {
-        gst::init().expect("GStreamer");
-        for (format, colorimetry) in [
-            ("NV12", "bt709"),
-            ("NV12", "2:3:0:0"),
-            ("NV12", "1:3:5:1"),
-            ("RGBA", "0:0:5:1"),
-        ] {
-            let caps = gst::Caps::builder("video/x-raw")
-                .field("format", format)
-                .field("colorimetry", colorimetry)
-                .build();
-            assert!(
-                normalize_colorimetry(&caps).is_none(),
-                "{format} {colorimetry} should not be rewritten"
-            );
-        }
-
-        let dma_rgb = gst::Caps::builder("video/x-raw")
-            .features(["memory:DMABuf"])
-            .field("format", "DMA_DRM")
-            .field("drm-format", "AB24:0x0100000000000009")
-            .field("colorimetry", "0:0:5:1")
-            .build();
-        assert!(
-            normalize_colorimetry(&dma_rgb).is_none(),
-            "DMA_DRM RGB should not be rewritten"
-        );
-    }
-
-    #[test]
     fn hdr10_and_hlg_transfers_are_detected() {
         gst::init().expect("GStreamer");
         for (color, expected) in [

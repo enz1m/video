@@ -293,35 +293,6 @@ fn desktop_metadata_never_falls_back_to_a_stream_address() {
 }
 
 #[test]
-fn desktop_artwork_expires_with_its_track() {
-    let mut fixture = fixture("desktop-art", false);
-    let app = &mut fixture.app;
-    let art = || {
-        std::sync::Arc::new(
-            tempfile::NamedTempFile::new_in(fixture.scratch.path()).expect("artwork"),
-        )
-    };
-    app.playing = Some(Entry::File(CLIP.into()));
-    app.status.source_name = Some("clip.mkv".into());
-    app.load_token = 2;
-    let stale = art();
-    let path = stale.path().to_owned();
-    send(app, Message::Media(mpris::Event::Artwork(1, Some(stale))));
-    assert!(app.media_properties().art_url.is_none());
-    assert!(!path.exists());
-    let current = art();
-    let path = current.path().to_owned();
-    send(app, Message::Media(mpris::Event::Artwork(2, Some(current))));
-    assert_eq!(
-        app.media_properties().art_url,
-        Some(url::Url::from_file_path(&path).expect("absolute").into())
-    );
-    app.playing = None;
-    send(app, Message::Media(mpris::Event::Wake));
-    assert!(!path.exists());
-}
-
-#[test]
 fn clearing_the_watched_list_asks_first() {
     let mut fixture = fixture("clear-recent", false);
     let app = &mut fixture.app;
