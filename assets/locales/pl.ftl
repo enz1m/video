@@ -378,6 +378,7 @@ video-recently-watched = Ostatnio oglądane
 video-history-empty = Nie ma jeszcze filmów do wyświetlenia.
 video-history-unavailable = Nie udało się wczytać tej sekcji: { $error }
 video-remote-external-subtitle = Zewnętrzne napisy nie są jeszcze obsługiwane w filmach sieciowych. Wybierz osadzoną ścieżkę napisów, jeśli jest dostępna.
+video-subtitle-file-unreadable = Nie można odczytać tego pliku napisów
 video-subtitle-tiny = Najmniejszy
 video-subtitle-extra-small = Bardzo mały
 video-next-episode = Następny odcinek

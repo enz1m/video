@@ -368,6 +368,7 @@ video-recently-watched = Onlangs bekeken
 video-history-empty = Er zijn nog geen video’s om weer te geven.
 video-history-unavailable = Kon dit onderdeel niet laden: { $error }
 video-remote-external-subtitle = Bij netwerkvideo kunnen externe ondertitels nog niet worden geladen. Kies een ingebouwd ondertitelspoor als dat beschikbaar is.
+video-subtitle-file-unreadable = Dit ondertitelbestand kan niet worden gelezen
 video-subtitle-tiny = Zeer klein
 video-subtitle-extra-small = Extra klein
 video-next-episode = Volgende aflevering

@@ -368,6 +368,7 @@ video-recently-watched = Nemrég megtekintett
 video-history-empty = Még nincsenek megjeleníthető videók.
 video-history-unavailable = Ez a szakasz nem tölthető be: { $error }
 video-remote-external-subtitle = Hálózati videóhoz még nem tölthető be külső felirat. A lejátszás külső felirat nélkül folytatódik. Ha van beágyazott feliratsáv, válassza azt.
+video-subtitle-file-unreadable = Ez a feliratfájl nem olvasható
 video-subtitle-tiny = Apró
 video-subtitle-extra-small = Nagyon kicsi
 video-next-episode = Következő epizód

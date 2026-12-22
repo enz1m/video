@@ -371,6 +371,7 @@ video-history-empty = अभी तक दिखाने के लिए क�
 video-history-unavailable = इस अनुभाग को लोड नहीं किया जा सका: { $error }
 
 video-remote-external-subtitle = बाहरी उपशीर्षक अभी तक नेटवर्क वीडियो पर लोड नहीं किए जा सकते। प्लेबैक में किसी बाहरी उपशीर्षक का उपयोग नहीं होता; यदि उपलब्ध हो तो एक एम्बेडेड ट्रैक चुनें।
+video-subtitle-file-unreadable = यह उपशीर्षक फ़ाइल पढ़ी नहीं जा सकती
 
 video-subtitle-tiny = बहुत छोटा
 video-subtitle-extra-small = बहुत छोटा

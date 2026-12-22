@@ -48,21 +48,21 @@ opt-level = 2
 gstreamer = "0.23"
 gstreamer-app = "0.23"
 gstreamer-video = { version = "0.23", features = ["v1_18"] }
-enzui-external-image = { git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
-iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2857313c6471d819067157bf516a7635365e187e", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "canvas", "svg", "a11y", "image-without-codecs", "tokio"] }
-enzui-core = { features = ["accesskit", "application-dbus", "activation-native-iced"], git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
-enzui-resources = { default-features = false, git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
-enzui-services = { features = ["gstreamer", "mpris", "secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
+enzui-external-image = { git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
+iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "5b47932b597fbb742290489847b4319b779ca885", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "canvas", "svg", "a11y", "image-without-codecs", "tokio"] }
+enzui-core = { features = ["accesskit", "application-dbus", "activation-native-iced"], git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
+enzui-resources = { default-features = false, git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
+enzui-services = { features = ["gstreamer", "mpris", "secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
 url = "2"
 tempfile = "3"
 futures-util = "0.3"
 rustix = { version = "1", features = ["fs"] }
 quick-xml = { version = "0.38", features = ["serialize"] }
-enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
-enzui-icons = { git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
-enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
-enzui-widgets = { features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
+enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
+enzui-icons = { git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
+enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
+enzui-widgets = { features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", default-features = false, features = ["rt", "time"] }
@@ -73,9 +73,9 @@ cc = "1"
 pkg-config = "0.3"
 
 [dev-dependencies]
-iced_runtime = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2857313c6471d819067157bf516a7635365e187e" }
+iced_runtime = { git = "https://github.com/enz1m/enzim-iced.git", rev = "5b47932b597fbb742290489847b4319b779ca885" }
 tokio = { version = "1", default-features = false, features = ["rt", "time", "test-util"] }
-enzui-test-support = { git = "https://github.com/enz1m/enzui.git", rev = "c088df11315496a7cd12d616401de5c320f7c888" }
+enzui-test-support = { git = "https://github.com/enz1m/enzui.git", rev = "d2062cc889cf6bd76cde2d60ec4b8de3c85a2199" }
 
 [patch.crates-io]
 zbus_macros = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
@@ -84,7 +84,7 @@ zvariant = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d
 zvariant_derive = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
 zvariant_utils = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
 zbus = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
-winit = { git = "https://github.com/enz1m/enzim-winit.git", rev = "405e1caca89357f6da20eafe7ed8abc686567092" }
+winit = { git = "https://github.com/enz1m/enzim-winit.git", rev = "9919d098658acbe02ed73bea87019152ff535650" }
 
 
 [lints]

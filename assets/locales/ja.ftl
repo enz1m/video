@@ -371,6 +371,7 @@ video-history-empty = 表示するビデオはまだありません。
 video-history-unavailable = このセクションをロードできませんでした: { $error }
 
 video-remote-external-subtitle = 外部字幕はまだネットワーク ビデオにロードできません。再生では外部字幕は使用されません。利用可能な場合は、埋め込みトラックを選択します。
+video-subtitle-file-unreadable = この字幕ファイルを読み込めません
 
 video-subtitle-tiny = 極小
 video-subtitle-extra-small = 極小

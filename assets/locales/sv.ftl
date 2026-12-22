@@ -368,6 +368,7 @@ video-recently-watched = Senast visade
 video-history-empty = Det finns inga videor att visa ännu.
 video-history-unavailable = Det gick inte att läsa in avsnittet: { $error }
 video-remote-external-subtitle = Externa undertexter kan ännu inte läsas in för nätverksvideo. Välj ett inbäddat spår om det finns.
+video-subtitle-file-unreadable = Det går inte att läsa den här undertextfilen
 video-subtitle-tiny = Mycket liten
 video-subtitle-extra-small = Extra liten
 video-next-episode = Nästa avsnitt

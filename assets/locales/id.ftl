@@ -371,6 +371,7 @@ video-history-empty = Belum ada video untuk ditampilkan.
 video-history-unavailable = Tidak dapat memuat bagian ini: { $error }
 
 video-remote-external-subtitle = Subtitle eksternal belum dapat dimuat pada video jaringan. Pemutaran tidak menggunakan subtitle eksternal; pilih trek yang disematkan jika tersedia.
+video-subtitle-file-unreadable = File subjudul ini tidak dapat dibaca
 
 video-subtitle-tiny = Sangat Kecil
 video-subtitle-extra-small = Sangat Kecil

@@ -160,6 +160,7 @@ impl App {
                     return Task::none();
                 }
                 if let (Ok(video), Some(path)) = (&self.video, paths.into_iter().next()) {
+                    self.status.subtitle_failed = false;
                     video.set_subtitle_file(Some(path));
                     return self.plex_event(crate::plex::Event::Close);
                 }
@@ -230,6 +231,7 @@ impl App {
             }
             match (subtitle, &self.video) {
                 (Some(path), Ok(video)) if self.status.has_source() => {
+                    self.status.subtitle_failed = false;
                     video.set_subtitle_file(Some(path));
                     return self.plex_event(crate::plex::Event::Close);
                 }

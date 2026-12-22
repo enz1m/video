@@ -368,6 +368,7 @@ video-recently-watched = Assistidos recentemente
 video-history-empty = Ainda não há vídeos para mostrar.
 video-history-unavailable = Não foi possível carregar esta seção: { $error }
 video-remote-external-subtitle = Vídeos de rede ainda não aceitam legendas externas. Escolha uma faixa incorporada, se houver.
+video-subtitle-file-unreadable = Não é possível ler este arquivo de legendas
 video-subtitle-tiny = Minúscula
 video-subtitle-extra-small = Muito pequena
 video-next-episode = Próximo episódio

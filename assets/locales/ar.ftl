@@ -379,6 +379,7 @@ video-recently-watched = شوهد مؤخرًا
 video-history-empty = لا توجد فيديوهات لعرضها بعد.
 video-history-unavailable = تعذر تحميل هذا القسم: { $error }
 video-remote-external-subtitle = لا يمكن تحميل ترجمة خارجية لفيديو الشبكة بعد. يجري التشغيل دون ترجمة خارجية؛ اختر مسارًا مضمّنًا إن توفر.
+video-subtitle-file-unreadable = تتعذر قراءة ملف الترجمة هذا
 video-subtitle-tiny = صغير جدًا
 video-subtitle-extra-small = صغير للغاية
 video-next-episode = الحلقة التالية

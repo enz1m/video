@@ -191,6 +191,7 @@ impl App {
         self.media.stopped = false;
         video.load(source, options);
         self.status = video.status();
+        self.status.subtitle_failed = false;
         self.playing = Some(entry);
         self.refresh_menus();
         self.last_record = Instant::now();
@@ -350,6 +351,11 @@ impl App {
             && let Some(selection) = &mut self.service_selection
         {
             selection.remember(&self.status);
+        }
+        if status.subtitle_failed && !self.status.subtitle_failed {
+            self.toast_error(enzui_core::localization::text(
+                "video-subtitle-file-unreadable",
+            ));
         }
         let now = Instant::now();
         self.position_anchor = status.position;

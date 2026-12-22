@@ -373,6 +373,7 @@ video-history-empty = No videos to show yet.
 video-history-unavailable = Could not load this section: { $error }
 
 video-remote-external-subtitle = External subtitles cannot be loaded on network video yet. Playback uses no external subtitle; choose an embedded track if available.
+video-subtitle-file-unreadable = This subtitle file can't be read
 
 video-subtitle-tiny = Tiny
 video-subtitle-extra-small = Extra small

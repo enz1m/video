@@ -371,6 +371,7 @@ video-history-empty = Видео для показа пока нет.
 video-history-unavailable = Не удалось загрузить этот раздел: { $error }.
 
 video-remote-external-subtitle = Внешние субтитры пока невозможно загрузить в сетевое видео. Воспроизведение не использует внешние субтитры; выберите встроенный трек, если он доступен.
+video-subtitle-file-unreadable = Не удаётся прочитать этот файл субтитров
 
 video-subtitle-tiny = Очень маленький
 video-subtitle-extra-small = Очень маленький

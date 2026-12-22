@@ -371,6 +371,7 @@ video-history-empty = এখনও দেখানোর জন্য কোন 
 video-history-unavailable = এই বিভাগটি লোড করা যায়নি: { $error }
 
 video-remote-external-subtitle = বাহ্যিক সাবটাইটেল নেটওয়ার্ক ভিডিওতে এখনও লোড করা যাবে না৷ প্লেব্যাক কোনো বাহ্যিক সাবটাইটেল ব্যবহার করে না; উপলব্ধ থাকলে একটি এমবেডেড ট্র্যাক চয়ন করুন।
+video-subtitle-file-unreadable = এই সাবটাইটেল ফাইলটি পড়া যাচ্ছে না
 
 video-subtitle-tiny = অতি ছোট
 video-subtitle-extra-small = অতি ছোট

@@ -371,6 +371,7 @@ video-history-empty = 尚无视频可显示。
 video-history-unavailable = 无法加载此部分：{ $error }
 
 video-remote-external-subtitle = 网络视频尚无法加载外部字幕。播放不使用外部字幕；如有内嵌字幕轨，请选择。
+video-subtitle-file-unreadable = 无法读取此字幕文件
 
 video-subtitle-tiny = 极小
 video-subtitle-extra-small = 特小
