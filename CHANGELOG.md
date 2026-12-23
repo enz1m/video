@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.24 — 2026-12-23
+
+- Videos play even when a subtitle file can't be read.
+- Frames are saved to your Screenshots folder.
+- Video asks before it clears the list of watched videos.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
 ## 0.1.23 — 2026-12-22
 
 - Subtitles appear as soon as you turn them on.
