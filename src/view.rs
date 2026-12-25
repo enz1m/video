@@ -38,10 +38,6 @@ fn main_view(app: &App) -> Element<'_, Message> {
         .edge_inset(0.0)
         .sidebar_width(playlist::WIDTH);
     let chrome_height = titlebar::chrome_height();
-    let chrome_inset = enzui_widgets::window_controls::trailing_inset_for_square_corner(
-        shell_tokens.titlebar_height,
-        chrome_height,
-    );
     let mut shell = enz_app_shell_with_geometry(move |geometry| content(app, geometry))
         .layout(if app.plex.visible {
             if plex_onboarding::active(app) {
@@ -79,6 +75,13 @@ fn main_view(app: &App) -> Element<'_, Message> {
         })
         .on_sidebar_state(Message::QueueNavigation);
     let geometry = shell.geometry_for(app.window_size.width);
+    // The action island makes the titlebar taller than its token.
+    let chrome_inset = enzui_widgets::window_controls::trailing_inset_for_square_corner(
+        geometry.content_inset[0]
+            - shell_tokens.effective_edge_inset()
+            - shell_tokens.effective_pane_gutter(),
+        chrome_height,
+    );
     if geometry.sidebar == enzui_widgets::nav_split::SidebarPresentation::Hidden
         && geometry.shows_toggle
     {
