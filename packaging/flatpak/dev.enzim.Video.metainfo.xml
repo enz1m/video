@@ -36,7 +36,12 @@
   <url type="bugtracker">https://github.com/enz1m/video/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/video/0d7643503a4d0a00fe9011170236bd995d895fd9/docs/screenshots/interstellar-playback.png</image>
+      <caption>Video playing a film</caption>
+      <image>https://raw.githubusercontent.com/enz1m/video/aa35afa75d68b34d0d708b0e4351286520090c5c/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Video in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/video/aa35afa75d68b34d0d708b0e4351286520090c5c/docs/screenshots/window-dark.png</image>
     </screenshot>
   </screenshots>
   <releases>
