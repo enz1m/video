@@ -6,24 +6,14 @@ or browse Plex, Jellyfin and Emby libraries.
 
 [Video on enzim.dev](https://enzim.dev/apps/video)
 
-<p align="center">
-  <a href="docs/screenshots/dark-knight.png"><img src="docs/screenshots/dark-knight.png" width="780" alt="The Dark Knight movie details in dark mode, with backdrop, poster, and related titles"></a>
-  <br><sub>The Dark Knight · Plex movie details in dark mode</sub>
-</p>
-
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/movies-by-rating.png"><img src="docs/screenshots/movies-by-rating.png" width="390" alt="Plex movie library sorted by rating"></a><br><sub>Movies by rating</sub></td>
-    <td align="center"><a href="docs/screenshots/interstellar-playback.png"><img src="docs/screenshots/interstellar-playback.png" width="390" alt="Interstellar playing from Plex with the timeline and playback controls visible"></a><br><sub>Interstellar · Plex playback</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/better-call-saul.png"><img src="docs/screenshots/better-call-saul.png" width="390" alt="Better Call Saul on Plex, showing its six seasons and cast"></a><br><sub>Better Call Saul · Seasons and cast</sub></td>
-    <td align="center"><a href="docs/screenshots/star-wars-search.png"><img src="docs/screenshots/star-wars-search.png" width="390" alt="Star Wars search results in the Plex movie library"></a><br><sub>Star Wars · Library search</sub></td>
+    <td align="center"><a href="docs/screenshots/window-light.png"><img src="docs/screenshots/window-light.png" width="390" alt="Video playing a film, light"></a><br><sub>Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-dark.png"><img src="docs/screenshots/window-dark.png" width="390" alt="Video playing a film, dark"></a><br><sub>Dark</sub></td>
   </tr>
 </table>
 
-Click any screenshot to enlarge. The screenshots show Video connected to Plex.
-Film images and library artwork belong to their respective rights holders.
+Click a screenshot to enlarge. The screenshots show example data. The film is made from a CC0 photograph.
 
 ## Features
 
