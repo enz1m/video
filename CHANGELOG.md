@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.25 — 2026-12-25
+
+- The sidebar button in the player sits in the middle of its round background.
+
 ## 0.1.24 — 2026-12-23
 
 - Videos play even when a subtitle file can't be read.

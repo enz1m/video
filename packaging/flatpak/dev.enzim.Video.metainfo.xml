@@ -37,14 +37,17 @@
   <screenshots>
     <screenshot type="default">
       <caption>Video playing a film</caption>
-      <image>https://raw.githubusercontent.com/enz1m/video/5a57a0b3fd2959d9cfeed88ab76240809d7cf50c/docs/screenshots/window-light.png</image>
+      <image>https://raw.githubusercontent.com/enz1m/video/05e1fa160531ad65d37c65bec16248f602dc33fd/docs/screenshots/window-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Video in dark mode</caption>
-      <image>https://raw.githubusercontent.com/enz1m/video/5a57a0b3fd2959d9cfeed88ab76240809d7cf50c/docs/screenshots/window-dark.png</image>
+      <image>https://raw.githubusercontent.com/enz1m/video/05e1fa160531ad65d37c65bec16248f602dc33fd/docs/screenshots/window-dark.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.25" date="2026-12-25">
+      <description><p>The sidebar button in the player sits in the middle of its round background.</p></description>
+    </release>
     <release version="0.1.24" date="2026-12-23">
       <description><p>Videos play even when a subtitle file can't be read. Frames are saved to your Screenshots folder. Video asks before it clears the list of watched videos. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
     </release>
