@@ -13,7 +13,7 @@ or browse Plex, Jellyfin and Emby libraries.
   </tr>
 </table>
 
-Click a screenshot to enlarge. The screenshots show example data. The film is made from a CC0 photograph.
+Click a screenshot to enlarge. The screenshots show example data. The films are made from CC0 photographs.
 
 ## Features
 
