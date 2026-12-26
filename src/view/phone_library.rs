@@ -176,7 +176,7 @@ pub(crate) fn view<'a>(app: &'a App) -> Element<'a, Message> {
     };
     // the desktop titlebar's actions: the media library (Plex / Jellyfin servers), Open, and its
     // menu (queue, network stream, repeat, information, ...)
-    let mut page = column![enzui_widgets::phone::enz_large_title("Videos", vec![super::titlebar::action_island(app)])];
+    let mut page = column![enzui_widgets::phone::enz_root_header("Videos", vec![super::titlebar::action_island(app)])];
     // no playback (GStreamer missing, or its base plugins only): say so before a tap fails
     let missing = match &app.video {
         Err(reason) => Some((
