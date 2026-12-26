@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.26 — 2026-12-26
+
+- In full screen, the app reaches every edge of the screen.
+
 ## 0.1.25 — 2026-12-25
 
 - The sidebar button in the player sits in the middle of its round background.

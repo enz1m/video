@@ -45,8 +45,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/video/releases/download/v0.1.25/video-cargo-vendor-0.1.25.tar.xz",
-          "sha256": "ad8786d3bdc8190c8fd6e3650c891128c5ca9c612c0aa104214532aa1a910ba1",
+          "url": "https://github.com/enz1m/video/releases/download/v0.1.26/video-cargo-vendor-0.1.26.tar.xz",
+          "sha256": "f46837ecf3f429dc66e6dc8bec99b1aae04cd905c98fb1808ba1250df16bd37d",
           "strip-components": 1
         },
         {

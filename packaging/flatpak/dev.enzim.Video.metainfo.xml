@@ -45,6 +45,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.26" date="2026-12-26">
+      <description><p>In full screen, the app reaches every edge of the screen.</p></description>
+    </release>
     <release version="0.1.25" date="2026-12-25">
       <description><p>The sidebar button in the player sits in the middle of its round background.</p></description>
     </release>
