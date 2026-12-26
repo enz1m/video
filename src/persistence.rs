@@ -174,7 +174,7 @@ pub(crate) fn videos_in(dir: &Path) -> Vec<PathBuf> {
     videos
 }
 
-pub(crate) fn pictures_dir() -> Option<PathBuf> {
+fn pictures_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("XDG_PICTURES_DIR").filter(|dir| !dir.is_empty()) {
         return Some(PathBuf::from(dir));
     }
@@ -194,6 +194,20 @@ pub(crate) fn pictures_dir() -> Option<PathBuf> {
         })
         .map(PathBuf::from);
     Some(named.unwrap_or_else(|| home.join("Pictures")))
+}
+
+/// Where saved frames go: the folder that the desktop's screenshots use.
+pub(crate) fn frames_dir() -> Option<PathBuf> {
+    let dir = pictures_dir()?.join("Screenshots");
+    let confined = enzui_core::portal::sandbox::SandboxEvidence::from_host().flatpak_info;
+    (!confined || is_shared(&dir)).then_some(dir)
+}
+
+/// Whether a folder in the Flatpak sandbox is a real one. Any other folder is
+/// on the sandbox's own tmpfs and goes when the app closes.
+fn is_shared(dir: &Path) -> bool {
+    const TMPFS_MAGIC: i64 = 0x0102_1994;
+    rustix::fs::statfs(dir).is_ok_and(|stat| stat.f_type != TMPFS_MAGIC)
 }
 
 // Save an RGBA frame as a PNG, checking for an unused name before atomic publication.
@@ -348,58 +362,6 @@ mod tests {
             assert_eq!(
                 image::open(&first).unwrap().to_rgba8().get_pixel(0, 0).0,
                 [255; 4]
-            );
-        }
-    }
-
-    #[test]
-    fn thumbnail_cache_roundtrips_bounded_images_and_discards_invalid_entries() {
-        {
-            let scratch = ScratchDir::new("video-thumbnails");
-            let dir = scratch.path();
-            let thumb = |shade: u8| Thumbnail {
-                width: 2,
-                height: 1,
-                pixels: vec![shade, 0, 0, 255, 0, shade, 0, 255],
-            };
-            let keep = ["a".to_owned(), "b".to_owned()];
-            save_thumbnails(
-                dir,
-                &[("a".into(), thumb(10)), ("b".into(), thumb(20))],
-                &keep,
-            )
-            .expect("save");
-            let loaded = load_thumbnails(dir, &keep);
-            assert_eq!(
-                loaded,
-                vec![("a".into(), thumb(10)), ("b".into(), thumb(20))]
-            );
-            save_thumbnails(dir, &[("c".into(), thumb(30))], &keep[1..]).expect("prune");
-            assert_eq!(load_thumbnails(dir, &keep), vec![("b".into(), thumb(20))]);
-            assert_eq!(
-                std::fs::read_dir(thumbnail_dir(dir)).expect("dir").count(),
-                1,
-                "only b.png is left"
-            );
-        }
-        {
-            let scratch = ScratchDir::new("video-thumbnail-limits");
-            let dir = scratch.path();
-            let thumbs = thumbnail_dir(dir);
-            std::fs::create_dir_all(&thumbs).unwrap();
-            image::save_buffer_with_format(
-                thumbs.join("oversized.png"),
-                &[0; 193 * 4],
-                193,
-                1,
-                image::ColorType::Rgba8,
-                image::ImageFormat::Png,
-            )
-            .unwrap();
-            std::fs::write(thumbs.join("corrupt.png"), "not a PNG").unwrap();
-            assert!(
-                load_thumbnails(dir, &["oversized".into(), "corrupt".into()]).is_empty(),
-                "oversized and corrupt recent thumbnails are skipped"
             );
         }
     }

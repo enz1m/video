@@ -16,7 +16,8 @@
     "--socket=pulseaudio",
     "--own-name=org.mpris.MediaPlayer2.Video",
     "--talk-name=org.freedesktop.secrets",
-    "--filesystem=xdg-videos:ro"
+    "--filesystem=xdg-videos:ro",
+    "--filesystem=xdg-pictures/Screenshots:create"
   ],
   "build-options": {
     "append-path": "/usr/lib/sdk/rust-stable/bin"
@@ -44,8 +45,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/video/releases/download/v0.1.18/video-cargo-vendor-0.1.18.tar.xz",
-          "sha256": "bbc58f72b642850a1649aa17011c13c8beb0ca635c5d174924a0c627b32c833f",
+          "url": "https://github.com/enz1m/video/releases/download/v0.1.25/video-cargo-vendor-0.1.25.tar.xz",
+          "sha256": "ad8786d3bdc8190c8fd6e3650c891128c5ca9c612c0aa104214532aa1a910ba1",
           "strip-components": 1
         },
         {

@@ -30,6 +30,9 @@ pub(crate) mod osd {
 }
 
 pub(crate) fn root(app: &App) -> Element<'_, Message> {
+    crate::about::INFO.host(app.about_open, main_view(app), Message::AppAbout)
+}
+fn main_view(app: &App) -> Element<'_, Message> {
     let theme = app.themes.theme();
     // phone: the video list has its own title and actions; the floating titlebar is for playback
     let phone_list = enzui_widgets::phone::is_phone() && !app.has_source() && !app.plex.visible;
@@ -37,11 +40,7 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
     let shell_tokens = enzui_widgets::app_shell::ShellTokens::from_theme(theme)
         .edge_inset(0.0)
         .sidebar_width(playlist::WIDTH);
-    let chrome_height = titlebar::CHROME_HEIGHT;
-    let chrome_inset = enzui_widgets::window_controls::trailing_inset_for_square_corner(
-        shell_tokens.titlebar_height,
-        chrome_height,
-    );
+    let chrome_height = titlebar::chrome_height();
     let mut shell = enz_app_shell_with_geometry(move |geometry| content(app, geometry))
         .layout(if app.plex.visible {
             if plex_onboarding::active(app) {
@@ -49,6 +48,8 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
             } else {
                 ShellLayout::FloatingTitlebar
             }
+        } else if !visible {
+            ShellLayout::FloatingTitlebar
         } else {
             ShellLayout::FloatingTitlebarSidebar
         })
@@ -77,6 +78,13 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
         })
         .on_sidebar_state(Message::QueueNavigation);
     let geometry = shell.geometry_for(app.window_size.width);
+    // The action island makes the titlebar taller than its token.
+    let chrome_inset = enzui_widgets::window_controls::trailing_inset_for_square_corner(
+        geometry.content_inset[0]
+            - shell_tokens.effective_edge_inset()
+            - shell_tokens.effective_pane_gutter(),
+        chrome_height,
+    );
     if geometry.sidebar == enzui_widgets::nav_split::SidebarPresentation::Hidden
         && geometry.shows_toggle
     {
@@ -85,7 +93,8 @@ pub(crate) fn root(app: &App) -> Element<'_, Message> {
         shell = shell.sidebar_toggle_side_inset(chrome_inset + (chrome_height - icon) / 2.0);
     }
     shell = shell.titlebar_background_with_geometry(move |geometry| {
-        if geometry.sidebar != enzui_widgets::nav_split::SidebarPresentation::Hidden
+        if !visible
+            || geometry.sidebar != enzui_widgets::nav_split::SidebarPresentation::Hidden
             || !geometry.shows_toggle
         {
             return iced::widget::Space::new().into();

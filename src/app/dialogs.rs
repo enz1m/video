@@ -10,6 +10,7 @@ pub(crate) enum Dialog {
     OpenUrl,
     Info,
     Shortcuts,
+    ClearRecent,
 }
 
 impl Dialog {
@@ -18,6 +19,7 @@ impl Dialog {
             Self::OpenUrl => "video-url-close",
             Self::Info => "video-info-close",
             Self::Shortcuts => "video-shortcuts-close",
+            Self::ClearRecent => "video-clear-recent-cancel",
         })
     }
 }

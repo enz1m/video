@@ -30,7 +30,12 @@ impl App {
         } else {
             enzui_widgets::modal_host::modal_dismiss_policy()
         };
-        for key in [Dialog::OpenUrl, Dialog::Info, Dialog::Shortcuts] {
+        for key in [
+            Dialog::OpenUrl,
+            Dialog::Info,
+            Dialog::Shortcuts,
+            Dialog::ClearRecent,
+        ] {
             let _ = self.dialogs.set_policy(&key, policy);
         }
         let _ = self
@@ -245,6 +250,10 @@ impl App {
                 };
                 Task::batch([task, focus])
             }
+            Message::AppAbout(event) => {
+                self.titlebar_menu = false;
+                event.update(&mut self.about_open)
+            }
             Message::ToggleTitlebarMenu => {
                 self.titlebar_menu = !self.titlebar_menu;
                 self.activity()
@@ -319,11 +328,16 @@ impl App {
             }
             Message::OpenRecent(index) => self.open_recent(index),
             Message::ForgetRecent(index) => self.forget_recent(index),
+            Message::AskClearRecent => self.dialogs.open(
+                Dialog::ClearRecent,
+                Some(iced::advanced::widget::Id::new("video-clear-list-a2a6ef")),
+            ),
             Message::ClearRecent => {
+                let close = self.close_dialog();
                 self.settings.history.clear_local();
                 let keep = self.settings.history.thumbnail_keys();
                 self.thumbnails.retain(|key, _| keep.contains(key));
-                self.save_settings()
+                Task::batch([close, self.save_settings()])
             }
             Message::Dropped(paths) => self.dropped(paths),
             Message::Launched(opening) => self.open_arguments(opening),
@@ -437,7 +451,7 @@ impl App {
                             .map(|name| name.to_string_lossy().into_owned())
                             .unwrap_or_default();
                         self.toast(
-                            enzui_core::localized!("video-saved-name-to-pictures-4a83af", "name" => name),
+                            enzui_core::localized!("video-saved-name-to-screenshots", "name" => name),
                         );
                     }
                     Err(error) => self.toast_error(
@@ -530,6 +544,12 @@ impl App {
                     video.set_subtitle_file(None);
                 }
                 video.select_subtitle(Some(index));
+                if !self.status.position.is_zero() {
+                    video.seek(
+                        self.status.position,
+                        enzui_services::media::SeekMode::Accurate,
+                    );
+                }
                 self.note_player_tracks(None, Some(Some(index)));
                 self.plex_save_streams(None, Some(Some(index)))
             }
@@ -580,7 +600,7 @@ impl App {
         } else {
             return Task::none();
         };
-        let Some(dir) = crate::persistence::pictures_dir() else {
+        let Some(dir) = crate::persistence::frames_dir() else {
             self.toast_error(enzui_core::localization::text(
                 "video-there-is-no-pictures-folder-to-save-to-ef62ed",
             ));

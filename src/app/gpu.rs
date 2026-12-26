@@ -7,7 +7,10 @@ use enzui_services::media::{
 use gst::prelude::*;
 use gstreamer as gst;
 use gstreamer_app as app;
-use gstreamer_video::{VideoColorimetry, VideoInfo, VideoTransferFunction};
+use gstreamer_video::{
+    VideoColorRange, VideoColorimetry, VideoFormat, VideoFormatInfo, VideoInfo,
+    VideoTransferFunction,
+};
 use std::os::fd::{AsFd, AsRawFd, FromRawFd, OwnedFd};
 use std::sync::{Arc, Mutex};
 
@@ -106,15 +109,99 @@ pub(super) fn pixels(sample: &gst::Sample) -> Option<Vec<u8>> {
 }
 
 fn transfer(caps: &gst::CapsRef) -> f32 {
-    let color = caps
-        .structure(0)
-        .and_then(|s| s.get::<&str>("colorimetry").ok())
+    let Some(structure) = caps.structure(0) else {
+        return 0.0;
+    };
+    let color = structure
+        .get::<&str>("colorimetry")
+        .ok()
         .and_then(|name| name.parse::<VideoColorimetry>().ok());
     match color.map(|c| c.transfer()) {
         Some(VideoTransferFunction::Smpte2084) => 1.0,
         Some(VideoTransferFunction::AribStdB67) => 2.0,
+        Some(VideoTransferFunction::Unknown) | None if has_hdr10_metadata(structure) => 1.0,
         _ => 0.0,
     }
+}
+
+fn has_hdr10_metadata(structure: &gst::StructureRef) -> bool {
+    if structure.has_field("mastering-display-info") {
+        return true;
+    }
+    structure
+        .get::<&str>("content-light-level")
+        .ok()
+        .is_some_and(|cll| !cll.is_empty() && cll != "0:0")
+}
+
+fn is_yuv_caps(structure: &gst::StructureRef) -> bool {
+    let Ok(format) = structure.get::<&str>("format") else {
+        return false;
+    };
+    if format == "DMA_DRM" {
+        let Ok(drm_format) = structure.get::<&str>("drm-format") else {
+            return false;
+        };
+        let fourcc = drm_format.split(':').next().unwrap_or(drm_format);
+        return matches!(
+            fourcc,
+            "NV12"
+                | "NV21"
+                | "NV16"
+                | "NV24"
+                | "YU12"
+                | "YV12"
+                | "YU16"
+                | "YV16"
+                | "YU24"
+                | "YV24"
+                | "P010"
+                | "P012"
+                | "P016"
+                | "YUYV"
+                | "UYVY"
+                | "YVYU"
+                | "VYUY"
+                | "Y210"
+                | "Y410"
+                | "Y212"
+                | "Y412"
+                | "AYUV"
+                | "XYUV"
+        );
+    }
+    let video_format = VideoFormat::from_string(format);
+    video_format != VideoFormat::Unknown && VideoFormatInfo::from_format(video_format).is_yuv()
+}
+
+// GStreamer treats an unspecified range (`0:M:T:P`) on YUV as full range during
+// RGB conversion, lifting limited-range black from 0 to 16. Default unknown YUV
+// range to limited (16-235) while preserving explicit full-range streams.
+fn normalize_colorimetry(caps: &gst::CapsRef) -> Option<gst::Caps> {
+    let structure = caps.structure(0)?;
+    if !is_yuv_caps(structure) {
+        return None;
+    }
+    let color = structure
+        .get::<&str>("colorimetry")
+        .ok()?
+        .parse::<VideoColorimetry>()
+        .ok()?;
+    if color.range() != VideoColorRange::Unknown {
+        return None;
+    }
+    let fixed = VideoColorimetry::new(
+        VideoColorRange::Range16_235,
+        color.matrix(),
+        color.transfer(),
+        color.primaries(),
+    );
+    let mut normalized = caps.to_owned();
+    normalized
+        .make_mut()
+        .structure_mut(0)?
+        .set("colorimetry", fixed.to_string());
+    Some(normalized)
 }
 
 fn renderer() -> Option<(enzui_external_image::Support, std::fs::File)> {
@@ -137,7 +224,7 @@ fn sink(context: VideoSinkContext, latest: Arc<Mutex<Option<Picture>>>) -> Optio
     let va = if gst::ElementFactory::find("vapostproc").is_some()
         && gst::ElementFactory::find("nvh264dec").is_none()
     {
-        "vapostproc ! video/x-raw(memory:DMABuf) ! "
+        "vapostproc name=vpp ! video/x-raw(memory:DMABuf) ! "
     } else {
         ""
     };
@@ -146,21 +233,28 @@ fn sink(context: VideoSinkContext, latest: Arc<Mutex<Option<Picture>>>) -> Optio
         true).ok()?;
     let shader = bin.by_name("tone")?;
     shader.set_property("fragment", include_str!("tone.frag"));
-    // RGB conversion removes the original transfer tag.
-    bin.by_name("upload")?.static_pad("sink")?.add_probe(
-        gst::PadProbeType::EVENT_DOWNSTREAM,
-        move |_, probe| {
+    // Inspect and normalize caps before vapostproc or glcolorconvert can drop
+    // transfer tags or treat an unspecified YUV range as full range.
+    let entry = bin.by_name("vpp").or_else(|| bin.by_name("upload"))?;
+    entry
+        .static_pad("sink")?
+        .add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, move |_, probe| {
+            let mut replacement = None;
             if let Some(gst::EventView::Caps(event)) = probe.event().map(|event| event.view()) {
+                let caps = event.caps();
                 shader.set_property(
                     "uniforms",
                     gst::Structure::builder("uniforms")
-                        .field("transfer", transfer(event.caps()))
+                        .field("transfer", transfer(caps))
                         .build(),
                 );
+                replacement = normalize_colorimetry(caps);
+            }
+            if let Some(normalized) = replacement {
+                probe.data = Some(gst::PadProbeData::Event(gst::event::Caps::new(&normalized)));
             }
             gst::PadProbeReturn::Ok
-        },
-    )?;
+        })?;
     let sink = bin.by_name("out")?.downcast::<app::AppSink>().ok()?;
     let device = std::sync::OnceLock::new();
     let source = enzui_external_image::ExternalFrameSource::new();
@@ -313,4 +407,103 @@ fn export(
         },
         Lease::new(move || drop(hold)),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unknown_yuv_range_defaults_to_limited() {
+        gst::init().expect("GStreamer");
+        for (format, colorimetry) in [
+            ("NV12", "0:3:5:1"),
+            ("I420", "0:3:5:1"),
+            ("P010_10LE", "0:6:14:6"),
+        ] {
+            let caps = gst::Caps::builder("video/x-raw")
+                .field("format", format)
+                .field("colorimetry", colorimetry)
+                .build();
+            let normalized = normalize_colorimetry(&caps).expect("should normalize unknown range");
+            let parsed = normalized
+                .structure(0)
+                .and_then(|s| s.get::<&str>("colorimetry").ok())
+                .and_then(|name| name.parse::<VideoColorimetry>().ok())
+                .expect("valid colorimetry");
+            assert_eq!(
+                parsed.range(),
+                VideoColorRange::Range16_235,
+                "{format} {colorimetry} should become limited range"
+            );
+        }
+
+        let dma_caps = gst::Caps::builder("video/x-raw")
+            .features(["memory:DMABuf"])
+            .field("format", "DMA_DRM")
+            .field("drm-format", "NV12:0x0100000000000009")
+            .field("colorimetry", "0:3:5:1")
+            .build();
+        let normalized = normalize_colorimetry(&dma_caps).expect("DMA_DRM NV12 should normalize");
+        let parsed = normalized
+            .structure(0)
+            .and_then(|s| s.get::<&str>("colorimetry").ok())
+            .and_then(|name| name.parse::<VideoColorimetry>().ok())
+            .expect("valid colorimetry");
+        assert_eq!(
+            parsed.range(),
+            VideoColorRange::Range16_235,
+            "DMA_DRM NV12 unknown range should become limited range"
+        );
+    }
+
+    #[test]
+    fn hdr10_and_hlg_transfers_are_detected() {
+        gst::init().expect("GStreamer");
+        for (color, expected) in [
+            ("bt709", 0.0),
+            ("0:3:5:1", 0.0),
+            ("bt2020", 0.0),
+            ("bt2100-pq", 1.0),
+            ("bt2100-hlg", 2.0),
+        ] {
+            let caps = gst::Caps::builder("video/x-raw")
+                .field("colorimetry", color)
+                .build();
+            assert_eq!(transfer(&caps), expected, "{color}");
+        }
+
+        let hdr_mastering = gst::Caps::builder("video/x-raw")
+            .field("colorimetry", "2:6:0:0")
+            .field(
+                "mastering-display-info",
+                "34000:16000:13250:34500:7500:3000:15635:16450:10000000:1",
+            )
+            .build();
+        assert_eq!(
+            transfer(&hdr_mastering),
+            1.0,
+            "unknown transfer with mastering-display-info should enable PQ tone mapping"
+        );
+
+        let hdr_cll = gst::Caps::builder("video/x-raw")
+            .field("colorimetry", "2:6:0:0")
+            .field("content-light-level", "1000:400")
+            .build();
+        assert_eq!(
+            transfer(&hdr_cll),
+            1.0,
+            "unknown transfer with non-zero content-light-level should enable PQ tone mapping"
+        );
+
+        let sdr_zero_cll = gst::Caps::builder("video/x-raw")
+            .field("colorimetry", "2:6:0:0")
+            .field("content-light-level", "0:0")
+            .build();
+        assert_eq!(
+            transfer(&sdr_zero_cll),
+            0.0,
+            "zero content-light-level alone should not enable PQ tone mapping"
+        );
+    }
 }

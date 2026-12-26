@@ -29,7 +29,8 @@ fn button<'a>(
     enz_toolbar_icon(icon, message)
         .id(iced::advanced::widget::Id::new(id))
         .size(CONTROL_HIT_TARGET, CONTROL_GLYPH)
-        .label(label)
+        .aria_label(label)
+        .tooltip("")
 }
 
 pub(super) const MAX_HEIGHT: f32 = 100.0;

@@ -191,6 +191,7 @@ impl App {
         self.media.stopped = false;
         video.load(source, options);
         self.status = video.status();
+        self.status.subtitle_failed = false;
         self.playing = Some(entry);
         self.refresh_menus();
         self.last_record = Instant::now();
@@ -350,6 +351,11 @@ impl App {
             && let Some(selection) = &mut self.service_selection
         {
             selection.remember(&self.status);
+        }
+        if status.subtitle_failed && !self.status.subtitle_failed {
+            self.toast_error(enzui_core::localization::text(
+                "video-subtitle-file-unreadable",
+            ));
         }
         let now = Instant::now();
         self.position_anchor = status.position;
@@ -828,6 +834,12 @@ impl App {
         match next {
             Some(track) => {
                 video.select_subtitle(Some(track.index));
+                if !self.status.position.is_zero() {
+                    video.seek(
+                        self.status.position,
+                        enzui_services::media::SeekMode::Accurate,
+                    );
+                }
                 let save = self.plex_save_streams(None, Some(Some(track.index)));
                 let label = crate::l10n::track(track);
                 let osd = self

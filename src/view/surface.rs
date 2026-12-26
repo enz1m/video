@@ -89,7 +89,7 @@ pub(crate) fn start_page<'a>(
                 Space::new().width(Length::Fill),
                 enz_button(
                     enzui_core::localization::text("video-clear-list-a2a6ef"),
-                    Message::ClearRecent
+                    Message::AskClearRecent
                 )
                 .id(iced::advanced::widget::Id::new("video-clear-list-a2a6ef"))
                 .kind(ButtonKind::Quiet)
@@ -174,25 +174,24 @@ pub(super) fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> El
                 .into()
             }
         };
-    let place = match &item.entry {
-        Entry::File(path) => path
-            .parent()
-            .map_or_else(String::new, |dir| dir.display().to_string()),
-        Entry::Url(url) => url.clone(),
-    };
+    let place = history::display_location(&item.entry);
     let mut lines = column![
         enz_text(item.title.clone())
             .size(TextSize::Headline)
             .single_line_elided()
             .into_element(),
-        enz_text(place)
-            .size(TextSize::Footnote)
-            .tone(TextTone::Muted)
-            .single_line_elided()
-            .into_element(),
     ]
     .spacing(2)
     .width(Length::Fill);
+    if !place.is_empty() {
+        lines = lines.push(
+            enz_text(place)
+                .size(TextSize::Footnote)
+                .tone(TextTone::Muted)
+                .single_line_elided()
+                .into_element(),
+        );
+    }
     if let Some(progress) = item.progress().filter(|_| item.position_ms > 0) {
         lines = lines.push(
             container(
@@ -259,7 +258,10 @@ pub(super) fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> El
             "video-forget-{}",
             history::thumbnail_key(&item.entry)
         )))
-        .label(enzui_core::localized!("video-remove-from-the-list-aced07", "value0" => item.title))
+        .aria_label(
+            enzui_core::localized!("video-remove-from-the-list-aced07", "value0" => item.title),
+        )
+        .tooltip("")
         .into_element();
     enz_list_row_surface(content, Message::OpenRecent(index))
         .content_height(true)
@@ -300,6 +302,7 @@ pub(crate) fn picture(app: &App) -> Element<'_, Message> {
                 enz_spinner().into_element(),
                 enz_text(enzui_core::localized!("video-opening-title-75b6e3", "title" => title))
                     .color(osd::MUTED)
+                    .align(enzui_widgets::text::TextAlign::Center)
                     .into_element(),
             ]
             .spacing(12)
@@ -357,6 +360,7 @@ fn dark_notice<'a>(
         enz_text(title.into())
             .size(TextSize::Title2)
             .color(osd::TEXT)
+            .align(enzui_widgets::text::TextAlign::Center)
             .into_element(),
     ]
     .spacing(12)

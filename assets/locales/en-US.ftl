@@ -38,6 +38,8 @@ video-choose-another-server-9403bf = Choose another server
 video-choose-another-server-type-9a011e = Choose another server type
 video-choose-your-server-or-enter-the-address-it-shows-in-its-c8e1bb = Choose your server, or enter the address it shows in its dashboard.
 video-clear-list-a2a6ef = Clear List
+video-clear-recent-body = The places where you stopped watching are forgotten too. Your videos are not deleted.
+video-clear-recent-title = Clear the list of watched videos?
 video-clear-search-3b7ea5 = Clear search
 video-close-queue-5433ac = Close queue
 video-connect-1a2303 = Connect
@@ -253,7 +255,7 @@ video-resume-from-30a94f = Resume from { $value0 }
 video-resuming-from-58c78a = Resuming from { $value0 }
 video-returned-a-resource-on-a-different-server-22c8bf = { $value0 } returned a resource on a different server.
 video-s-af37e5 = { $value0 } s
-video-saved-name-to-pictures-4a83af = Saved { $name } to Pictures
+video-saved-name-to-screenshots = Saved { $name } to Screenshots
 video-search-ee07a4 = Search { $value0 }
 video-seconds-1-s-earlier-51640a = { $seconds } s earlier
 video-seconds-1-s-later-b627d3 = { $seconds } s later
@@ -371,6 +373,7 @@ video-history-empty = No videos to show yet.
 video-history-unavailable = Could not load this section: { $error }
 
 video-remote-external-subtitle = External subtitles cannot be loaded on network video yet. Playback uses no external subtitle; choose an embedded track if available.
+video-subtitle-file-unreadable = This subtitle file can't be read
 
 video-subtitle-tiny = Tiny
 video-subtitle-extra-small = Extra small

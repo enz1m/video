@@ -20,6 +20,7 @@ pub(crate) enum Pick {
 
 #[derive(Debug, Clone)]
 pub(crate) enum Message {
+    AppAbout(enzui_widgets::about_dialog::AboutAction),
     Plex(crate::plex::Event),
     Theme(Box<ThemeEvent>),
     VideoWake,
@@ -88,6 +89,7 @@ pub(crate) enum Message {
     UrlForm(FormDialogEvent),
     OpenRecent(usize),
     ForgetRecent(usize),
+    AskClearRecent,
     ClearRecent,
     Dropped(Vec<PathBuf>),
     Launched(Vec<std::ffi::OsString>),
@@ -168,6 +170,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::TitlebarMenu { .. } => "TitlebarMenu",
             Self::QueueContext(..) => "QueueContext",
             Self::QueueMenu(_) => "QueueMenu",
+            Self::AppAbout(_) => "AppAbout",
             Self::ToggleTitlebarMenu => "ToggleTitlebarMenu",
             Self::AccountMenu { .. } => "AccountMenu",
             Self::SourceMenu { .. } => "SourceMenu",
@@ -190,6 +193,7 @@ impl enzui_core::crash_report::MessageKind for Message {
             Self::UrlForm { .. } => "UrlForm",
             Self::OpenRecent { .. } => "OpenRecent",
             Self::ForgetRecent { .. } => "ForgetRecent",
+            Self::AskClearRecent => "AskClearRecent",
             Self::ClearRecent { .. } => "ClearRecent",
             Self::Dropped { .. } => "Dropped",
             Self::DropResolved { .. } => "DropResolved",

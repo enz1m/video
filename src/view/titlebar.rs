@@ -74,7 +74,8 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
         let back_icon = if enzui_widgets::phone::is_phone() { "arrow-left" } else { "navigation.back" };
         let back = enz_toolbar_icon(back_icon, Message::Plex(event))
             .id(iced::advanced::widget::Id::new("video-titlebar-navigation"))
-            .label(label)
+            .aria_label(label)
+            .tooltip("")
             .into_element();
         let navigation = if let Some(library) = library {
             row![
@@ -113,10 +114,12 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
     bar.into_element()
 }
 
-pub(super) const CHROME_HEIGHT: f32 = enzui_widgets::window_controls::DEFAULT_CONTROL_SIZE + 8.0;
+pub(super) fn chrome_height() -> f32 {
+    enzui_widgets::window_controls::default_control_size() + 8.0
+}
 
 pub(super) fn glass_chrome(content: Element<'_, Message>) -> Element<'_, Message> {
-    let height = CHROME_HEIGHT;
+    let height = chrome_height();
     // a phone's app bar is plain; the glass capsule is the desktop's look
     if enzui_widgets::phone::is_phone() {
         return iced::widget::container(content)
@@ -145,9 +148,8 @@ pub(crate) fn action_island(app: &App) -> Element<'_, Message> {
         })
         .count()
         + 1;
-    let control =
-        enzui_widgets::toolbar_icon::TitlebarAffordanceTokens::default().effective_control_size();
-    let width = slots as f32 * control + slots.saturating_sub(1) as f32 * 4.0;
+    let width =
+        enzui_widgets::app_shell::titlebar_island_actions_width(app.window_size.width, slots, 4.0);
     iced::widget::container(
         enz_action_bar(actions, Message::ToggleTitlebarMenu)
             .collector(Collector::Kebab {
@@ -297,5 +299,8 @@ fn actions(app: &App) -> Vec<ActionItem<'_, Message>> {
             Some(Command::Shortcuts),
         ),
     ]);
+    actions.push(crate::about::INFO.action(Message::AppAbout(
+        enzui_widgets::about_dialog::AboutAction::Show,
+    )));
     actions
 }

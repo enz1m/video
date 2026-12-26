@@ -46,7 +46,10 @@ impl App {
     }
 
     pub(super) fn native_drop_allowed(&self) -> bool {
-        self.dialogs.is_empty() && self.closing.is_none() && !self.chooser_pending()
+        !self.about_open
+            && self.dialogs.is_empty()
+            && self.closing.is_none()
+            && !self.chooser_pending()
     }
 
     pub(crate) fn drop_target_key(&self) -> (u64, bool, bool) {

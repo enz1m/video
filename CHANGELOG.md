@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.1.25 — 2026-12-25
+
+- The sidebar button in the player sits in the middle of its round background.
+
+## 0.1.24 — 2026-12-23
+
+- Videos play even when a subtitle file can't be read.
+- Frames are saved to your Screenshots folder.
+- Video asks before it clears the list of watched videos.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
+## 0.1.23 — 2026-12-22
+
+- Subtitles appear as soon as you turn them on.
+- The controls at the top hide while a video plays.
+- Recently watched no longer lists the same video twice or shows internal file paths.
+
+## 0.1.22
+
+- Choose About Video from the menu to see the app version, licence, website and source code.
+
+## 0.1.21
+
+- This update includes enzUI support for clearing search fields and more even borders around full-width content.
+
+## 0.1.20
+
+- Fix washed-out colors and grey letterbox bars on limited-range videos whose container omits the color range.
+- Detect HDR10 PQ tone mapping from mastering metadata when the container omits the transfer tag.
+
 ## 0.1.19
 
 - Screen readers can now see and read the app.

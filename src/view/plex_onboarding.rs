@@ -126,13 +126,16 @@ pub(crate) fn mark<'a>(kind: Kind, size: f32) -> Element<'a, Message> {
         Kind::Jellyfin => "J",
         Kind::Emby => "E",
     };
+    // The badge keeps its size at every text size, so its letter does too.
+    let letter = if size >= 40.0 {
+        TextSize::Title1
+    } else {
+        TextSize::Headline
+    };
     container(
         enz_text(initial)
-            .size(if size >= 40.0 {
-                TextSize::Title1
-            } else {
-                TextSize::Headline
-            })
+            .size(letter)
+            .size_px(letter.px() * enzui_theme::text_defaults::font_size_factor())
             .color(ink)
             .into_element(),
     )
@@ -263,8 +266,8 @@ fn network_header(app: &App) -> Element<'_, Message> {
             "video-on-this-network-4a0254"
         ))
         .size(TextSize::Title3)
+        .full_width()
         .into_element(),
-        Space::new().width(Length::Fill),
         enz_button(
             enzui_core::localization::text("video-search-again-998195"),
             Message::Plex(Event::Discover)
@@ -708,10 +711,15 @@ fn card<'a>(app: &'a App, content: Element<'a, Message>) -> Element<'a, Message>
 }
 
 fn heading<'a>(title: impl Into<String>, subtitle: String) -> Element<'a, Message> {
-    let mut heading = column![enz_text(title).size(TextSize::LargeTitle).into_element()]
-        .spacing(8)
-        .align_x(Alignment::Center)
-        .width(Length::Fill);
+    let mut heading = column![
+        enz_text(title)
+            .size(TextSize::LargeTitle)
+            .align(enzui_widgets::text::TextAlign::Center)
+            .into_element()
+    ]
+    .spacing(8)
+    .align_x(Alignment::Center)
+    .width(Length::Fill);
     if !subtitle.is_empty() {
         heading = heading.push(
             enz_text(subtitle)

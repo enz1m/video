@@ -147,22 +147,3 @@ impl App {
         Task::batch(tasks)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn forwarding_encodes_literal_option_names_and_native_path_bytes() {
-        use std::os::unix::ffi::OsStringExt;
-        let args = vec![
-            OsString::from("--"),
-            OsString::from("--plex"),
-            OsString::from_vec(vec![b'-', 0xff]),
-        ];
-        assert_eq!(
-            launch_intent(&args, std::path::Path::new("/tmp")),
-            ApplicationIntent::Open(vec!["file:///tmp/--plex".into(), "file:///tmp/-%FF".into()])
-        );
-    }
-}

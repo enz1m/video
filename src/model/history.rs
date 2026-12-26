@@ -65,7 +65,10 @@ impl History {
         } else {
             position
         };
-        self.items.retain(|item| &item.entry != entry);
+        let duration_ms = duration.map(millis);
+        self.items.retain(|item| {
+            !entries_match_for_dedup(&item.entry, item.duration_ms, entry, duration_ms)
+        });
         self.items.insert(
             0,
             Recent {
@@ -134,4 +137,153 @@ fn is_finished(position: Duration, duration: Option<Duration>) -> bool {
 
 fn millis(duration: Duration) -> u64 {
     u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
+}
+
+/// Whether `path` lies inside a Flatpak document-portal mount
+/// (`/run/flatpak/doc/<id>/...` or `/run/user/<uid>/doc/<id>/...`).
+pub(crate) fn is_document_portal_path(path: &std::path::Path) -> bool {
+    use std::path::Component;
+    let mut parts = path.components().filter_map(|part| match part {
+        Component::Normal(name) => Some(name.as_encoded_bytes()),
+        _ => None,
+    });
+    if !path.is_absolute() || parts.next() != Some(b"run") {
+        return false;
+    }
+    match parts.next() {
+        Some(b"flatpak") => parts.next() == Some(b"doc") && parts.next().is_some(),
+        Some(b"user") => {
+            parts
+                .next()
+                .is_some_and(|uid| !uid.is_empty() && uid.iter().all(u8::is_ascii_digit))
+                && parts.next() == Some(b"doc")
+                && parts.next().is_some()
+        }
+        _ => false,
+    }
+}
+
+fn portal_relative_parent(path: &std::path::Path) -> Option<String> {
+    use std::path::Component;
+    let parts: Vec<&std::ffi::OsStr> = path
+        .components()
+        .filter_map(|part| match part {
+            Component::Normal(name) => Some(name),
+            _ => None,
+        })
+        .collect();
+    let skip = if parts
+        .first()
+        .is_some_and(|p| p.as_encoded_bytes() == b"run")
+    {
+        match parts.get(1).map(|p| p.as_encoded_bytes()) {
+            Some(b"flatpak") if parts.get(2).is_some_and(|p| p.as_encoded_bytes() == b"doc") => 4,
+            Some(b"user") if parts.get(3).is_some_and(|p| p.as_encoded_bytes() == b"doc") => 5,
+            _ => return None,
+        }
+    } else {
+        return None;
+    };
+    if parts.len() <= skip + 1 {
+        return None;
+    }
+    let parent_parts = &parts[skip..parts.len() - 1];
+    let mut buf = std::path::PathBuf::new();
+    for part in parent_parts {
+        buf.push(part);
+    }
+    Some(buf.display().to_string())
+}
+
+/// Human-readable location subtitle for a recent item, hiding raw Flatpak
+/// document-portal mount prefixes (`/run/flatpak/doc/<id>`).
+pub(crate) fn display_location(entry: &Entry) -> String {
+    match entry {
+        Entry::File(path) => {
+            if is_document_portal_path(path) {
+                return portal_relative_parent(path).unwrap_or_default();
+            }
+            let Some(parent) = path.parent() else {
+                return String::new();
+            };
+            if let Some(home) = std::env::var_os("HOME").map(std::path::PathBuf::from)
+                && let Ok(rel) = parent.strip_prefix(&home)
+            {
+                return if rel.as_os_str().is_empty() {
+                    "~".to_owned()
+                } else {
+                    format!("~/{}", rel.display())
+                };
+            }
+            parent.display().to_string()
+        }
+        Entry::Url(url) => url.clone(),
+    }
+}
+
+fn entries_match_for_dedup(
+    existing: &Entry,
+    existing_duration: Option<u64>,
+    incoming: &Entry,
+    incoming_duration: Option<u64>,
+) -> bool {
+    if existing == incoming {
+        return true;
+    }
+    let (Entry::File(old), Entry::File(new)) = (existing, incoming) else {
+        return false;
+    };
+    if !(is_document_portal_path(old) || is_document_portal_path(new)) {
+        return false;
+    }
+    let same_name = old.file_name().is_some() && old.file_name() == new.file_name();
+    let compatible_duration = match (existing_duration, incoming_duration) {
+        (Some(a), Some(b)) => a == b,
+        _ => true,
+    };
+    same_name && compatible_duration
+}
+
+#[cfg(test)]
+mod portal_history_tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn document_portal_paths_hide_raw_mount_and_deduplicate_recent_entries() {
+        let portal = Entry::File(PathBuf::from(
+            "/run/flatpak/doc/IQiUbSaa9A7nbQok8k2pmQ/demo_with_subs.mkv",
+        ));
+        let host = Entry::File(PathBuf::from(
+            "/home/user/Videos/Samples/demo_with_subs.mkv",
+        ));
+        assert_eq!(display_location(&portal), "");
+        assert_eq!(
+            display_location(&Entry::File(PathBuf::from(
+                "/run/flatpak/doc/IQiUbSaa9A7nbQok8k2pmQ/Samples/demo_with_subs.mkv",
+            ))),
+            "Samples"
+        );
+
+        let mut history = History::default();
+        history.record(
+            &host,
+            "demo_with_subs.mkv",
+            Duration::from_secs(15),
+            Some(Duration::from_secs(60)),
+            100,
+        );
+        history.record(
+            &portal,
+            "demo_with_subs.mkv",
+            Duration::from_secs(20),
+            Some(Duration::from_secs(60)),
+            200,
+        );
+        assert_eq!(
+            history.items().len(),
+            1,
+            "portal and host opens of the same file must deduplicate"
+        );
+    }
 }

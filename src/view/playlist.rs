@@ -5,7 +5,7 @@ use crate::model::Entry;
 use enzui_widgets::button::{ButtonKind, enz_button};
 use enzui_widgets::scroll_view::enz_scroll_view;
 use enzui_widgets::sidebar_content::enz_sidebar_content;
-use enzui_widgets::sidebar_row::enz_sidebar_row;
+use enzui_widgets::sidebar_row::{default_label_inset_x, enz_sidebar_row};
 use enzui_widgets::text::{TextSize, TextTone, enz_text};
 use enzui_widgets::toolbar_icon::enz_toolbar_icon;
 use iced::widget::{column, row};
@@ -29,7 +29,8 @@ pub(crate) fn panel(app: &App) -> Element<'_, Message> {
             let target = entry.clone();
             let remove = enz_toolbar_icon("x", Message::RemoveFromQueue(index))
                 .id(iced::advanced::widget::Id::from(format!("video-queue-remove-{}", crate::model::history::thumbnail_key(entry))))
-                .label(enzui_core::localized!("video-remove-name-from-the-queue-8f56ba", "name" => name))
+                .aria_label(enzui_core::localized!("video-remove-name-from-the-queue-8f56ba", "name" => name))
+                .tooltip("")
                 .into_element();
             let open = enz_sidebar_row(name, Message::PlayIndex(index))
                 .id(row_id)
@@ -68,11 +69,12 @@ pub(crate) fn panel(app: &App) -> Element<'_, Message> {
     if app.window_size.width < 800.0 {
         body = body.push(
             row![
-                heading,
+                iced::widget::container(heading).padding([0.0, default_label_inset_x()]),
                 iced::widget::Space::new().width(Length::Fill),
                 enz_toolbar_icon("x", Message::TogglePlaylist)
                     .id(iced::advanced::widget::Id::new("video-queue-close"))
-                    .label(enzui_core::localization::text("video-close-queue-5433ac"))
+                    .aria_label(enzui_core::localization::text("video-close-queue-5433ac"))
+                    .tooltip("")
                     .into_element()
             ]
             .mirrored(crate::l10n::rtl())
@@ -80,10 +82,13 @@ pub(crate) fn panel(app: &App) -> Element<'_, Message> {
         );
     }
     body.push(
-        enz_text(app.playlist.repeat.label())
-            .size(TextSize::Footnote)
-            .tone(TextTone::Muted)
-            .into_element(),
+        iced::widget::container(
+            enz_text(app.playlist.repeat.label())
+                .size(TextSize::Footnote)
+                .tone(TextTone::Muted)
+                .into_element(),
+        )
+        .padding([0.0, default_label_inset_x()]),
     )
     .push(
         enz_scroll_view(column![
