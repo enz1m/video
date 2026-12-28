@@ -327,6 +327,9 @@ impl App {
                 }
             }
             Message::OpenRecent(index) => self.open_recent(index),
+            Message::RecentChecked(token, entry, readable) => {
+                self.open_checked_recent(token, entry, readable)
+            }
             Message::ForgetRecent(index) => self.forget_recent(index),
             Message::AskClearRecent => self.dialogs.open(
                 Dialog::ClearRecent,

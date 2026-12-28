@@ -364,7 +364,31 @@ impl App {
         self.last_drop = None;
         self.drop_buffer.clear();
         self.open_token = self.open_token.wrapping_add(1);
-        self.playlist.replace(vec![recent.entry.clone()]);
+        let token = self.open_token;
+        let entry = recent.entry.clone();
+        let Entry::File(path) = &entry else {
+            return self.open_checked_recent(token, entry, true);
+        };
+        let path = path.clone();
+        crate::l10n::perform(
+            io::disk(move || std::fs::File::open(path).is_ok()),
+            move |readable| Message::RecentChecked(token, entry, readable),
+        )
+    }
+
+    pub(crate) fn open_checked_recent(
+        &mut self,
+        token: u64,
+        entry: Entry,
+        readable: bool,
+    ) -> Task<Message> {
+        if token != self.open_token || self.closing.is_some() {
+            return Task::none();
+        }
+        if !readable {
+            return self.choose(Pick::Videos);
+        }
+        self.playlist.replace(vec![entry]);
         self.refresh_menus();
         Task::batch([
             self.plex_event(crate::plex::Event::Close),
