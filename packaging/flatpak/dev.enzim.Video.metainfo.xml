@@ -45,6 +45,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.27" date="2026-12-28">
+      <description><p>Reopen a recent video by choosing its new location.</p></description>
+    </release>
     <release version="0.1.26" date="2026-12-26">
       <description><p>In full screen, the app reaches every edge of the screen.</p></description>
     </release>
