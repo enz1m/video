@@ -237,6 +237,14 @@ fn actions(app: &App) -> Vec<ActionItem<'_, Message>> {
     }
     actions.extend([
         overflow(
+            "video.subtitles",
+            "captions",
+            enzui_core::localization::text("video-load-subtitle-file-8dbc1b"),
+            Message::Choose(Pick::Subtitles),
+            app.has_source() && !app.status.remote && !app.plex.visible,
+            None,
+        ),
+        overflow(
             "video.queue",
             "list-video",
             enzui_core::localization::text("video-add-to-queue-53ae23"),

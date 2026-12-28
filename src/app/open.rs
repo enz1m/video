@@ -116,57 +116,31 @@ impl App {
         if paths.is_empty() {
             return Task::none();
         }
-        match pick {
-            Pick::Videos => {
-                self.last_drop = None;
-                self.drop_buffer.clear();
-                self.open_token = self.open_token.wrapping_add(1);
-                self.playlist
-                    .replace(paths.into_iter().map(Entry::File).collect());
-                self.refresh_menus();
-                Task::batch([
-                    self.plex_event(crate::plex::Event::Close),
-                    self.load_current(),
-                ])
-            }
-            Pick::Queue => {
-                let was_empty = self.playlist.is_empty();
-                if was_empty {
-                    self.last_drop = None;
-                    self.drop_buffer.clear();
-                    self.open_token = self.open_token.wrapping_add(1);
-                }
-                let added = self
-                    .playlist
-                    .append(paths.into_iter().map(Entry::File).collect());
-                self.refresh_menus();
-                if was_empty {
-                    return Task::batch([
-                        self.plex_event(crate::plex::Event::Close),
-                        self.load_current(),
-                    ]);
-                }
-                self.toast(match added {
-                    0 => enzui_core::localization::text("video-already-in-the-queue-ef3919"),
-                    n => enzui_core::localized!("video-queue-added", "count" => n),
-                });
-                Task::none()
-            }
-            Pick::Subtitles => {
-                if self.status.remote {
-                    self.toast_error(enzui_core::localization::text(
-                        "video-remote-external-subtitle",
-                    ));
-                    return Task::none();
-                }
-                if let (Ok(video), Some(path)) = (&self.video, paths.into_iter().next()) {
-                    self.status.subtitle_failed = false;
-                    video.set_subtitle_file(Some(path));
-                    return self.plex_event(crate::plex::Event::Close);
-                }
-                Task::none()
+        if pick == Pick::Subtitles {
+            return self.drop_resolved(Vec::new(), paths.into_iter().next(), false);
+        }
+        let mut videos = Vec::new();
+        let mut subtitle = None;
+        for path in paths {
+            if files::is_subtitle(&path) {
+                subtitle.get_or_insert(path);
+            } else {
+                videos.push(Entry::File(path));
             }
         }
+        if pick == Pick::Queue && !videos.is_empty() && !self.playlist.is_empty() {
+            let added = self.playlist.append(videos);
+            self.refresh_menus();
+            self.toast(match added {
+                0 => enzui_core::localization::text("video-already-in-the-queue-ef3919"),
+                n => enzui_core::localized!("video-queue-added", "count" => n),
+            });
+            return Task::none();
+        }
+        self.last_drop = None;
+        self.drop_buffer.clear();
+        self.open_token = self.open_token.wrapping_add(1);
+        self.drop_resolved(videos, subtitle, false)
     }
 
     pub(crate) fn dropped(&mut self, paths: Vec<PathBuf>) -> Task<Message> {
@@ -387,6 +361,11 @@ impl App {
         }
         if !readable {
             return self.choose(Pick::Videos);
+        }
+        if let Entry::File(path) = &entry
+            && files::is_subtitle(path)
+        {
+            return self.drop_resolved(Vec::new(), Some(path.clone()), false);
         }
         self.playlist.replace(vec![entry]);
         self.refresh_menus();
