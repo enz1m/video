@@ -45,6 +45,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.28" date="2026-12-28">
+      <description><p>Load a subtitle file from the player menu while watching a video.</p></description>
+    </release>
     <release version="0.1.27" date="2026-12-28">
       <description><p>Reopen a recent video by choosing its new location.</p></description>
     </release>

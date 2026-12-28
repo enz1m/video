@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.28 — 2026-12-28
+
+- Load a subtitle file from the player menu while watching a video.
+
 ## 0.1.27 — 2026-12-28
 
 - Reopen a recent video by choosing its new location.
