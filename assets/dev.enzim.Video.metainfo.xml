@@ -23,6 +23,9 @@
   <content_rating type="oars-1.1"/>
   <developer id="dev.enzim"><name>enzUI contributors</name></developer>
   <releases>
+    <release version="0.1.29" date="2026-12-29">
+      <description><p>If a video site is unreachable, retry or edit the address.</p></description>
+    </release>
     <release version="0.1.28" date="2026-12-28">
       <description><p>Load a subtitle file from the player menu while watching a video.</p></description>
     </release>

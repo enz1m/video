@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.29 — 2026-12-29
+
+- If a video site is unreachable, retry or edit the address.
+
 ## 0.1.28 — 2026-12-28
 
 - Load a subtitle file from the player menu while watching a video.
