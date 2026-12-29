@@ -240,9 +240,24 @@ impl App {
         Task::batch([leave_browser, load])
     }
 
+    pub(crate) fn failed_address(&self) -> Option<&str> {
+        let Entry::Url(url) = self.playlist.current()? else {
+            return None;
+        };
+        if self.plex.playing_url.as_ref() == Some(url) {
+            return None;
+        }
+        let error = self.status.error.as_ref()?;
+        use enzui_services::media::MediaErrorKind;
+        (error.kind == MediaErrorKind::SourceNotFound
+            || (error.kind == MediaErrorKind::Refused
+                && error.message.ends_with("the host did not resolve")))
+        .then_some(url.as_str())
+    }
+
     pub(crate) fn open_url_dialog(&mut self) -> Task<Message> {
         if !self.dialogs.is_open(&Dialog::OpenUrl) {
-            self.url_presenter = Some(dialogs::open_url());
+            self.url_presenter = Some(dialogs::open_url(self.failed_address().unwrap_or_default()));
         }
         self.present(Dialog::OpenUrl)
     }

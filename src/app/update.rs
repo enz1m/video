@@ -306,6 +306,8 @@ impl App {
             Message::ChooserParent(generation, reply) => self.chooser_parent(generation, reply),
             Message::ChooserWake => self.chooser.pump(Message::Chosen),
             Message::Chosen(pick, outcome) => self.chosen(pick, outcome),
+            Message::RetryAddress if self.failed_address().is_some() => self.load_current(),
+            Message::RetryAddress => Task::none(),
             Message::OpenUrlDialog => self.open_url_dialog(),
             Message::UrlForm(event) => {
                 if self.dialogs.topmost() != Some(&Dialog::OpenUrl) {

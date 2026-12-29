@@ -393,3 +393,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Strömningskvalitet: { $quality }
 video-track-number = Spår { $number }
 video-resolution = Upplösning
+video-edit-address = Redigera adress
+video-retry-address = Försök igen
+video-unreachable = Kunde inte ansluta till den här adressen
+video-check-address = Kontrollera adressen och din internetanslutning.

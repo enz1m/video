@@ -398,3 +398,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Качество потоковой передачи: { $quality }
 video-track-number = Трек { $number }
 video-resolution = Разрешение
+video-edit-address = Изменить адрес
+video-retry-address = Повторить
+video-unreachable = Не удалось подключиться по этому адресу
+video-check-address = Проверьте адрес и подключение к интернету.

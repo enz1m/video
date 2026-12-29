@@ -393,3 +393,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Adatfolyam minősége: { $quality }
 video-track-number = { $number }. sáv
 video-resolution = Felbontás
+video-edit-address = Cím szerkesztése
+video-retry-address = Újra
+video-unreachable = Nem sikerült kapcsolódni ehhez a címhez
+video-check-address = Ellenőrizze a címet és az internetkapcsolatot.

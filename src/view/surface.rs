@@ -276,7 +276,38 @@ fn recent_row<'a>(app: &'a App, index: usize, item: &'a Recent) -> Element<'a, M
 pub(crate) fn picture(app: &App) -> Element<'_, Message> {
     let status = &app.status;
     let title = app.current_title().unwrap_or_default();
-    let inner: Element<'_, Message> = if let Some(error) = &status.error {
+    let inner: Element<'_, Message> = if app.failed_address().is_some() {
+        let actions = row![
+            enz_button(
+                enzui_core::localization::text("video-edit-address"),
+                Message::OpenUrlDialog
+            )
+            .kind(ButtonKind::Secondary)
+            .into_element(),
+            enz_button(
+                enzui_core::localization::text("video-retry-address"),
+                Message::RetryAddress
+            )
+            .kind(ButtonKind::Accent)
+            .into_element(),
+        ]
+        .spacing(8);
+        container(
+            column![
+                container(dark_notice(
+                    "wifi-off",
+                    enzui_core::localization::text("video-unreachable"),
+                    Some(enzui_core::localization::text("video-check-address")),
+                ))
+                .height(170),
+                actions
+            ]
+            .spacing(4)
+            .align_x(iced::Alignment::Center),
+        )
+        .center(Length::Fill)
+        .into()
+    } else if let Some(error) = &status.error {
         dark_notice(
             "circle-alert",
             enzui_core::localization::text("video-this-video-can-t-be-played-3418ea"),

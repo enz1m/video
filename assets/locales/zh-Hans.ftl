@@ -398,3 +398,7 @@ video-quality-height = { $height }p
 video-streaming-quality = 流式播放质量：{ $quality }
 video-track-number = 轨道 { $number }
 video-resolution = 分辨率
+video-edit-address = 编辑地址
+video-retry-address = 重试
+video-unreachable = 无法连接到此地址
+video-check-address = 请检查地址和网络连接。

@@ -26,21 +26,22 @@ impl Dialog {
 
 const URL_SCOPE: &str = "video-url";
 
-fn url_model() -> FormModel {
+fn url_model(address: &str) -> FormModel {
     FormModel::new(vec![
         FormField::text(URL, enzui_core::localization::text("video-address-56ef8f"))
+            .initial(enzui_core::form::FieldValue::Text(address.to_owned()))
             .placeholder("https://example.com/video.mp4")
             .required(true),
     ])
     .expect("one field")
 }
 
-pub(super) fn open_url() -> FormPresenter {
-    FormPresenter::new(url_model()).with_field_id_scope(URL_SCOPE)
+pub(super) fn open_url(address: &str) -> FormPresenter {
+    FormPresenter::new(url_model(address)).with_field_id_scope(URL_SCOPE)
 }
 
 pub(super) fn url_refused(submission: FormSubmission, reason: String) -> FormPresenter {
-    FormPresenter::refused(url_model(), submission, &field(URL), reason)
+    FormPresenter::refused(url_model(""), submission, &field(URL), reason)
         .with_field_id_scope(URL_SCOPE)
 }
 

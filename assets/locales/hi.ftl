@@ -398,3 +398,7 @@ video-quality-height = { $height }p
 video-streaming-quality = स्ट्रीमिंग गुणवत्ता: { $quality }
 video-track-number = ट्रैक { $number }
 video-resolution = रिज़ॉल्यूशन
+video-edit-address = पता बदलें
+video-retry-address = फिर कोशिश करें
+video-unreachable = इस पते से कनेक्ट नहीं हो सका
+video-check-address = पता और अपना इंटरनेट कनेक्शन जाँचें।

@@ -393,3 +393,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Streamkwaliteit: { $quality }
 video-track-number = Spoor { $number }
 video-resolution = Resolutie
+video-edit-address = Adres bewerken
+video-retry-address = Opnieuw proberen
+video-unreachable = Geen verbinding met dit adres
+video-check-address = Controleer het adres en je internetverbinding.

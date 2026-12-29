@@ -398,3 +398,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Kualitas streaming: { $quality }
 video-track-number = Lacak { $number }
 video-resolution = Resolusi
+video-edit-address = Edit alamat
+video-retry-address = Coba lagi
+video-unreachable = Tidak dapat terhubung ke alamat ini
+video-check-address = Periksa alamat dan koneksi internet Anda.

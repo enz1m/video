@@ -393,3 +393,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Streamingqualität: { $quality }
 video-track-number = Spur { $number }
 video-resolution = Auflösung
+video-edit-address = Adresse bearbeiten
+video-retry-address = Erneut versuchen
+video-unreachable = Verbindung zu dieser Adresse fehlgeschlagen
+video-check-address = Prüfe die Adresse und deine Internetverbindung.

@@ -393,3 +393,7 @@ video-quality-height = { $height }p
 video-streaming-quality = Calidad de emisión: { $quality }
 video-track-number = Pista { $number }
 video-resolution = Resolución
+video-edit-address = Editar dirección
+video-retry-address = Reintentar
+video-unreachable = No se pudo conectar a esta dirección
+video-check-address = Comprueba la dirección y tu conexión a Internet.

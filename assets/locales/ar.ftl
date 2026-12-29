@@ -405,3 +405,7 @@ video-session-expired = تم تسجيل خروج هذا الجهاز. سجّل �
 video-incorrect-pin = رمز PIN غير صحيح. حاول مجددًا.
 video-incorrect-password = كلمة المرور غير صحيحة. حاول مجددًا.
 video-resolution = الدقة
+video-edit-address = تعديل العنوان
+video-retry-address = إعادة المحاولة
+video-unreachable = تعذّر الاتصال بهذا العنوان
+video-check-address = تحقق من العنوان واتصالك بالإنترنت.

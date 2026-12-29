@@ -398,3 +398,7 @@ video-quality-height = { $height }p
 video-streaming-quality = ストリーミング品質: { $quality }
 video-track-number = { $number }をトラックする
 video-resolution = 解像度
+video-edit-address = アドレスを編集
+video-retry-address = 再試行
+video-unreachable = このアドレスに接続できませんでした
+video-check-address = アドレスとインターネット接続を確認してください。
