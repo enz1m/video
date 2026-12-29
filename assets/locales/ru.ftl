@@ -397,3 +397,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = Качество потоковой передачи: { $quality }
 video-track-number = Трек { $number }
+video-resolution = Разрешение

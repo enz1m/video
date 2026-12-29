@@ -404,3 +404,4 @@ video-track-number = المسار { $number }
 video-session-expired = تم تسجيل خروج هذا الجهاز. سجّل الدخول مجددًا.
 video-incorrect-pin = رمز PIN غير صحيح. حاول مجددًا.
 video-incorrect-password = كلمة المرور غير صحيحة. حاول مجددًا.
+video-resolution = الدقة

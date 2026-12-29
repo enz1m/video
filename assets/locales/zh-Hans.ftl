@@ -397,3 +397,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = 流式播放质量：{ $quality }
 video-track-number = 轨道 { $number }
+video-resolution = 分辨率

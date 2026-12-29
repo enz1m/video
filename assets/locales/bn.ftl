@@ -397,3 +397,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = স্ট্রিমিং গুণমান: { $quality }
 video-track-number = ট্র্যাক { $number }
+video-resolution = রেজোলিউশন

@@ -402,3 +402,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = Jakość strumienia: { $quality }
 video-track-number = Ścieżka { $number }
+video-resolution = Rozdzielczość

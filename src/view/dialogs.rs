@@ -139,13 +139,26 @@ fn info(app: &App) -> Element<'_, Message> {
         app.current_title().unwrap_or_default(),
     )];
     if let Some(entry) = app.playlist.current() {
-        rows.push((
-            enzui_core::localization::text("video-location-15b619"),
-            match entry {
-                crate::model::Entry::File(path) => path.display().to_string(),
-                crate::model::Entry::Url(url) => url.split('?').next().unwrap_or(url).to_owned(),
-            },
-        ));
+        let location = match entry {
+            crate::model::Entry::File(path) => {
+                let parent = crate::model::history::display_location(entry);
+                if parent.is_empty() {
+                    String::new()
+                } else {
+                    std::path::Path::new(&parent)
+                        .join(path.file_name().unwrap_or_default())
+                        .display()
+                        .to_string()
+                }
+            }
+            crate::model::Entry::Url(url) => url.split('?').next().unwrap_or(url).to_owned(),
+        };
+        if !location.is_empty() {
+            rows.push((
+                enzui_core::localization::text("video-location-15b619"),
+                location,
+            ));
+        }
     }
     if let Some(duration) = status.duration {
         rows.push((
@@ -153,9 +166,23 @@ fn info(app: &App) -> Element<'_, Message> {
             clock(duration, false),
         ));
     }
-    if let Some((width, height)) = status.natural_size {
+    let frame = app
+        .picture
+        .as_ref()
+        .and_then(crate::app::gpu::Picture::size)
+        .or_else(|| app.presenter.size());
+    for (key, size) in [
+        ("video-resolution", status.natural_size.or(frame)),
+        (
+            "video-frame-size-cb90c0",
+            frame.filter(|size| status.natural_size.is_some_and(|natural| natural != *size)),
+        ),
+    ] {
+        let Some((width, height)) = size else {
+            continue;
+        };
         rows.push((
-            enzui_core::localization::text("video-picture-9a1c54"),
+            enzui_core::localization::text(key),
             format!(
                 "{} × {}",
                 crate::l10n::number(f64::from(width), 0),
@@ -204,21 +231,6 @@ fn info(app: &App) -> Element<'_, Message> {
         rows.push((
             enzui_core::localization::text("video-speed-c372fe"),
             rate_label(status.rate),
-        ));
-    }
-    if let Some((width, height)) = app
-        .picture
-        .as_ref()
-        .and_then(crate::app::gpu::Picture::size)
-        .or_else(|| app.presenter.size())
-    {
-        rows.push((
-            enzui_core::localization::text("video-frame-size-cb90c0"),
-            format!(
-                "{} × {}",
-                crate::l10n::number(f64::from(width), 0),
-                crate::l10n::number(f64::from(height), 0)
-            ),
         ));
     }
     for decoder in &status.missing_decoders {

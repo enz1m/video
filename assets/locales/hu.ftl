@@ -392,3 +392,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = Adatfolyam minősége: { $quality }
 video-track-number = { $number }. sáv
+video-resolution = Felbontás

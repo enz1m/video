@@ -392,3 +392,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = Streamingqualität: { $quality }
 video-track-number = Spur { $number }
+video-resolution = Auflösung

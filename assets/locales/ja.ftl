@@ -397,3 +397,4 @@ video-quality-preset = { $rate } · { $height }p
 video-quality-height = { $height }p
 video-streaming-quality = ストリーミング品質: { $quality }
 video-track-number = { $number }をトラックする
+video-resolution = 解像度
