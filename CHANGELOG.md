@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.30 — 2026-12-30
+
+- The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.
+
 ## 0.1.29 — 2026-12-29
 
 - If a video site is unreachable, retry or edit the address.
