@@ -930,7 +930,7 @@ struct ItemDto {
     series_name: String,
     season_id: String,
     series_id: String,
-    parent_id: String,
+    parent_id: Option<String>,
     image_tags: HashMap<String, String>,
     backdrop_image_tags: Vec<String>,
     parent_backdrop_item_id: String,
@@ -1056,7 +1056,7 @@ impl ItemDto {
             ),
             "season" => {
                 let show = if self.series_id.is_empty() {
-                    self.parent_id
+                    self.parent_id.unwrap_or_default()
                 } else {
                     self.series_id
                 };
@@ -1251,5 +1251,10 @@ mod tests {
             assert_eq!(item.duration, 2_700_000);
             assert_eq!(item.view_offset, 60_000);
         }
+        let views: ItemsDto = serde_json::from_str(
+            r#"{"Items":[{"Id":"p1","CollectionType":"playlists","ParentId":null}]}"#,
+        )
+        .unwrap();
+        assert_eq!(views.items.len(), 1);
     }
 }
