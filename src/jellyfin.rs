@@ -41,7 +41,7 @@ impl<'a> Api<'a> {
             http,
             client_id,
             kind: server.kind,
-            base: crate::plex::server_url(&server.address)?,
+            base: server_url(&server.address)?,
             token: &server.token,
         })
     }
@@ -583,7 +583,8 @@ impl<'a> Api<'a> {
 
 fn api_url(kind: Kind, base: &Url, path: &str, query: &[(&str, &str)]) -> Result<Url, String> {
     let prefix = if kind == Kind::Emby { "/emby" } else { "" };
-    let mut url = base.join(&format!("{prefix}{path}")).map_err(
+    let folder = base.path().trim_end_matches('/');
+    let mut url = base.join(&format!("{folder}{prefix}{path}")).map_err(
         |_| enzui_core::localized!("video-invalid-address-8851a1", "value0" => kind.name()),
     )?;
     if url.origin() != base.origin() {
@@ -615,7 +616,7 @@ pub(crate) fn stream(server: &Server, item: &Item) -> Result<String, String> {
     }
     let url = api_url(
         server.kind,
-        &crate::plex::server_url(&server.address)?,
+        &server_url(&server.address)?,
         &format!("/Videos/{id}/stream"),
         &params,
     )?;
@@ -682,7 +683,7 @@ pub(crate) fn transcode(
     ));
     let url = api_url(
         server.kind,
-        &crate::plex::server_url(&server.address)?,
+        &server_url(&server.address)?,
         &format!("/Videos/{id}/master.m3u8"),
         &params,
     )?;
@@ -695,45 +696,59 @@ pub(crate) async fn identify(
     address: &str,
 ) -> Result<Server, String> {
     let mut server = Server {
-        address: origin(address)?,
         owned: true,
         online: true,
         ..Server::default()
     };
-    for kind in [Kind::Jellyfin, Kind::Emby] {
-        server.kind = kind;
-        let api = Api::new(http, client_id, &server)?;
-        let Ok(info) = tokio::time::timeout(
-            Duration::from_secs(6),
-            api.get::<InfoDto>("/System/Info/Public", &[]),
-        )
-        .await
-        .unwrap_or_else(|_| Err(String::new())) else {
-            continue;
-        };
-        if info.id.is_empty() {
-            continue;
+    for address in addresses(address)? {
+        server.address = address;
+        for kind in [Kind::Jellyfin, Kind::Emby] {
+            server.kind = kind;
+            let api = Api::new(http, client_id, &server)?;
+            let Ok(info) = tokio::time::timeout(
+                Duration::from_secs(6),
+                api.get::<InfoDto>("/System/Info/Public", &[]),
+            )
+            .await
+            .unwrap_or_else(|_| Err(String::new())) else {
+                continue;
+            };
+            if info.id.is_empty() {
+                continue;
+            }
+            // Emby answers unprefixed paths too, but never names itself Jellyfin.
+            let jellyfin = info.product_name.contains("Jellyfin");
+            if kind == Kind::Jellyfin && !jellyfin {
+                continue;
+            }
+            server.name = if info.server_name.is_empty() {
+                kind.name().to_owned()
+            } else {
+                info.server_name
+            };
+            server.id = info.id;
+            server.routes = vec![route_for(&server.address)];
+            return Ok(server);
         }
-        // Emby answers unprefixed paths too, but never names itself Jellyfin.
-        let jellyfin = info.product_name.contains("Jellyfin");
-        if kind == Kind::Jellyfin && !jellyfin {
-            continue;
-        }
-        server.name = if info.server_name.is_empty() {
-            kind.name().to_owned()
-        } else {
-            info.server_name
-        };
-        server.id = info.id;
-        server.routes = vec![route_for(&server.address)];
-        return Ok(server);
     }
     Err(enzui_core::localization::text(
         "video-this-address-doesn-t-answer-as-a-jellyfin-or-emby-serve-0bfeba",
     ))
 }
 
-fn origin(input: &str) -> Result<String, String> {
+/// A server's base address, which may be a folder behind a reverse proxy.
+fn server_url(input: &str) -> Result<Url, String> {
+    let mut root = Url::parse(input.trim())
+        .map_err(|_| enzui_core::localization::text("video-enter-server-address"))?;
+    let url = root.clone();
+    root.set_path("/");
+    crate::plex::server_url(root.as_str())?;
+    Ok(url)
+}
+
+/// The addresses to try for what was typed: its folder, without the web
+/// client's own pages, then the top of the host.
+fn addresses(input: &str) -> Result<Vec<String>, String> {
     let input = input.trim();
     let full = if input.contains("://") {
         input.to_owned()
@@ -750,13 +765,23 @@ fn origin(input: &str) -> Result<String, String> {
         })?;
     let origin = url.origin().ascii_serialization();
     crate::plex::server_url(&origin)?;
-    Ok(origin)
+    let folder: String = url
+        .path()
+        .split('/')
+        .filter(|part| !part.is_empty())
+        .take_while(|part| *part != "web")
+        .flat_map(|part| ["/", part])
+        .collect();
+    let mut addresses = vec![format!("{origin}{folder}"), origin];
+    addresses.dedup();
+    Ok(addresses)
 }
 
 // Tokens and passwords sent to such an address cross networks the user does not control in clear.
 pub(crate) fn cleartext_beyond_lan(address: &str) -> bool {
-    origin(address)
-        .is_ok_and(|origin| origin.starts_with("http://") && route_for(&origin) == Route::Remote)
+    addresses(address).is_ok_and(|addresses| {
+        addresses[0].starts_with("http://") && route_for(&addresses[0]) == Route::Remote
+    })
 }
 
 pub(crate) fn route_for(address: &str) -> Route {
@@ -1165,9 +1190,7 @@ fn parse_discovery(kind: Kind, reply: &[u8]) -> Option<crate::plex::LocalServer>
         name: String,
     }
     let reply: Reply = serde_json::from_slice(reply).ok()?;
-    let address = crate::plex::server_url(&reply.address)
-        .or_else(|_| crate::plex::server_url(&format!("{}/", reply.address.trim_end_matches('/'))))
-        .ok()?;
+    let address = server_url(&reply.address).ok()?;
     Some(crate::plex::LocalServer {
         kind,
         name: if reply.name.is_empty() {
@@ -1182,6 +1205,27 @@ fn parse_discovery(kind: Kind, reply: &[u8]) -> Option<crate::plex::LocalServer>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_server_in_a_folder_keeps_it_and_web_client_pages_are_dropped() {
+        let tried = |input| addresses(input).unwrap();
+        assert_eq!(
+            tried("https://example.org/jellyfin/web/#/home"),
+            ["https://example.org/jellyfin", "https://example.org"]
+        );
+        assert_eq!(
+            tried("192.0.2.10:8096/web/index.html"),
+            ["http://192.0.2.10:8096"]
+        );
+        let base = server_url("https://example.org/jellyfin").unwrap();
+        for (kind, expected) in [
+            (Kind::Jellyfin, "https://example.org/jellyfin/Users/Public"),
+            (Kind::Emby, "https://example.org/jellyfin/emby/Users/Public"),
+        ] {
+            let url = api_url(kind, &base, "/Users/Public", &[]).unwrap();
+            assert_eq!(url.as_str(), expected);
+        }
+    }
 
     #[test]
     fn media_server_identifiers_and_timestamps_follow_the_provider_contract() {
