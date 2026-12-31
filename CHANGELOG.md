@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.31 — 2026-12-31
+
+- Jellyfin libraries that contain playlists load. Jellyfin and Emby servers with a folder in their address work. Connections use stronger encryption where the server offers it.
+
 ## 0.1.30 — 2026-12-30
 
 - The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.
