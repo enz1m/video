@@ -659,6 +659,8 @@ pub(crate) struct Client {
 }
 impl Client {
     pub(crate) fn new(client_id: String) -> Result<Self, String> {
+        // reqwest takes the process default; later calls find it already set.
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let http = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(5))
