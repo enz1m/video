@@ -72,6 +72,13 @@ impl App {
     }
 
     pub(crate) fn load_current(&mut self) -> Task<Message> {
+        self.load_current_with_subtitle(None)
+    }
+
+    pub(super) fn load_current_with_subtitle(
+        &mut self,
+        subtitle: Option<PathBuf>,
+    ) -> Task<Message> {
         self.surface_click = self.surface_click.wrapping_add(1);
         self.record_progress();
         self.recovery = Recovery::default();
@@ -91,6 +98,9 @@ impl App {
         }
         self.awake.set(false);
         self.refresh_menus();
+        if subtitle.is_some() {
+            return self.load_with(token, subtitle);
+        }
         match self.playlist.current().cloned() {
             Some(Entry::File(path)) => crate::l10n::perform(
                 io::disk(move || persistence::sibling_subtitle(&path)),
@@ -1007,7 +1017,12 @@ mod tests {
         });
         assert_eq!(app.recovery.resume, Some(Duration::from_secs(18)));
         let old = app.load_token;
-        let _ = app.load_current();
+        let _ = app.drop_resolved(
+            vec![Entry::File("movie.mp4".into())],
+            Some("movie.srt".into()),
+            false,
+        );
+        assert_eq!(app.recovery.resume, None);
         let _ = app.retry_media(old);
         assert!(!app.recovery.pending);
         assert_eq!(app.recovery.attempts, 0);

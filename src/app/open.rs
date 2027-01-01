@@ -226,17 +226,7 @@ impl App {
         self.playlist.replace(videos);
         self.refresh_menus();
         let leave_browser = self.plex_event(crate::plex::Event::Close);
-        let load = match subtitle {
-            // A video dropped with its subtitles: use those, not a sibling.
-            Some(path) => {
-                self.record_progress();
-                self.load_token = self.load_token.wrapping_add(1);
-                self.picture = None;
-                self.presenter.clear();
-                self.load_with(self.load_token, Some(path))
-            }
-            None => self.load_current(),
-        };
+        let load = self.load_current_with_subtitle(subtitle);
         Task::batch([leave_browser, load])
     }
 
