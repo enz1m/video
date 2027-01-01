@@ -111,3 +111,7 @@ account is needed. Keep private libraries, account data and temporary captures
 outside version control.
 
 Licensed under [MIT](LICENSE).
+
+## Community
+
+Questions, ideas or something to show? Join the [enzimOS forum](https://forum.enzim.dev).
