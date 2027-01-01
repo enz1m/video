@@ -65,10 +65,7 @@ impl History {
         } else {
             position
         };
-        let duration_ms = duration.map(millis);
-        self.items.retain(|item| {
-            !entries_match_for_dedup(&item.entry, item.duration_ms, entry, duration_ms)
-        });
+        self.remove(entry);
         self.items.insert(
             0,
             Recent {
@@ -221,36 +218,13 @@ pub(crate) fn display_location(entry: &Entry) -> String {
     }
 }
 
-fn entries_match_for_dedup(
-    existing: &Entry,
-    existing_duration: Option<u64>,
-    incoming: &Entry,
-    incoming_duration: Option<u64>,
-) -> bool {
-    if existing == incoming {
-        return true;
-    }
-    let (Entry::File(old), Entry::File(new)) = (existing, incoming) else {
-        return false;
-    };
-    if !(is_document_portal_path(old) || is_document_portal_path(new)) {
-        return false;
-    }
-    let same_name = old.file_name().is_some() && old.file_name() == new.file_name();
-    let compatible_duration = match (existing_duration, incoming_duration) {
-        (Some(a), Some(b)) => a == b,
-        _ => true,
-    };
-    same_name && compatible_duration
-}
-
 #[cfg(test)]
 mod portal_history_tests {
     use super::*;
     use std::path::PathBuf;
 
     #[test]
-    fn document_portal_paths_hide_raw_mount_and_deduplicate_recent_entries() {
+    fn portal_names_hide_the_mount_but_keep_separate_resume_points() {
         let portal = Entry::File(PathBuf::from(
             "/run/flatpak/doc/IQiUbSaa9A7nbQok8k2pmQ/demo_with_subs.mkv",
         ));
@@ -280,10 +254,8 @@ mod portal_history_tests {
             Some(Duration::from_secs(60)),
             200,
         );
-        assert_eq!(
-            history.items().len(),
-            1,
-            "portal and host opens of the same file must deduplicate"
-        );
+        assert_eq!(history.items().len(), 2);
+        assert_eq!(history.resume_point(&host), Some(Duration::from_secs(15)));
+        assert_eq!(history.resume_point(&portal), Some(Duration::from_secs(20)));
     }
 }
