@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.32 — 2027-01-01
+
+- Recent videos reopen at the right place. Switching films with subtitles resets playback recovery.
+
 ## 0.1.31 — 2026-12-31
 
 - Jellyfin libraries that contain playlists load. Jellyfin and Emby servers with a folder in their address work. Connections use stronger encryption where the server offers it.
